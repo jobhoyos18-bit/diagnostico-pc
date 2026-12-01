@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="DiagnostiPC: sistema híbrido de diagnóstico de problemas de computadora con reglas, Naive Bayes, árbol de decisión y lógica difusa.">
+  <title>DiagnostiPC — Diagnóstico de computadoras</title>
+  <link rel="stylesheet" href="css/estilos.css">
+  <link rel="stylesheet" href="css/impresion.css" media="print">
+</head>
+<body>
+  <div class="fondo-decorativo" aria-hidden="true"></div>
+
+  <!-- ============================ CABECERA ============================ -->
+  <header class="cabecera">
+    <a class="marca" href="#" data-vista="inicio" aria-label="DiagnostiPC, ir al inicio">
+      <span class="marca-icono" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="6" y="6" width="12" height="12" rx="2"></rect>
+          <path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"></path>
+          <rect x="10" y="10" width="4" height="4" rx="1"></rect>
+        </svg>
+      </span>
+      <span class="marca-texto">
+        <strong>Diagnosti<span>PC</span></strong>
+        <small>Sistema híbrido de diagnóstico</small>
+      </span>
+    </a>
+
+    <nav class="navegacion" aria-label="Navegación principal">
+      <button type="button" class="nav-btn activo" data-vista="inicio">Diagnóstico</button>
+      <button type="button" class="nav-btn" data-vista="historial">Historial</button>
+      <button type="button" class="nav-btn" data-vista="modelos">Modelos</button>
+      <button type="button" class="nav-btn" data-vista="acerca">Acerca de</button>
+    </nav>
+
+    <div class="estado-modelos" id="estado-modelos" title="Estado del entrenamiento de los modelos">
+      <span class="punto"></span>
+      <span id="texto-estado-modelos">Entrenando modelos…</span>
+    </div>
+  </header>
+
+  <main id="contenido">
+
+    <!-- ============================ VISTA: DIAGNÓSTICO ============================ -->
+    <section id="vista-inicio" class="vista activa" aria-labelledby="titulo-inicio">
+      <div class="hero">
+        <div class="hero-contenido">
+          <span class="eyebrow"><span class="punto-cyan"></span> Proyecto académico de diagnóstico</span>
+          <h1 id="titulo-inicio">Diagnostica tu PC<br><span class="degradado">con cuatro métodos de análisis</span></h1>
+          <p class="hero-texto">
+            Marca los síntomas que presenta la computadora. El sistema combina un
+            motor de reglas, Naive Bayes, un árbol de decisión y lógica difusa para
+            estimar qué componente falla y qué pasos seguir.
+          </p>
+          <div class="hero-stats">
+            <div class="stat"><strong id="stat-sintomas">58</strong><span>síntomas</span></div>
+            <div class="stat"><strong id="stat-reglas">30</strong><span>reglas expertas</span></div>
+            <div class="stat"><strong>4</strong><span>métodos de análisis</span></div>
+            <div class="stat"><strong>100 %</strong><span>offline</span></div>
+          </div>
+        </div>
+
+        <div class="hero-panel" aria-hidden="true">
+          <div class="mini-cabecera">
+            <span class="punto-verde"></span>
+            <span>Análisis en tiempo real</span>
+            <span class="mini-chip">EN VIVO</span>
+          </div>
+          <div class="mini-chip-dibujo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="6" y="6" width="12" height="12" rx="2"></rect>
+              <path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"></path>
+              <rect x="10" y="10" width="4" height="4" rx="1"></rect>
+            </svg>
+            <span class="pulso p1"></span>
+            <span class="pulso p2"></span>
+            <span class="pulso p3"></span>
+          </div>
+          <div class="mini-barras">
+            <div class="mini-fila"><span>Motor de reglas</span><i><b style="width: 92%"></b></i></div>
+            <div class="mini-fila"><span>Naive Bayes</span><i><b style="width: 76%"></b></i></div>
+            <div class="mini-fila"><span>Árbol de decisión</span><i><b style="width: 64%"></b></i></div>
+          </div>
+          <div class="mini-resultado">
+            <div>
+              <small>Causa más probable</small>
+              <strong>Sobrecalentamiento</strong>
+            </div>
+            <span class="mini-porcentaje">87 %</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="selector-modo">
+        <div class="selector-modo-texto">
+          <span class="panel-etiqueta">Método de diagnóstico</span>
+          <p>Elige cómo prefieres describir el problema.</p>
+        </div>
+        <div class="selector-modo-opciones" role="group" aria-label="Método de diagnóstico">
+          <button type="button" class="modo-opcion activo" data-modo="lista" aria-pressed="true">
+            <span class="modo-opcion-icono" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M8 6h13M8 12h13M8 18h13"></path>
+                <circle cx="3.5" cy="6" r="1"></circle>
+                <circle cx="3.5" cy="12" r="1"></circle>
+                <circle cx="3.5" cy="18" r="1"></circle>
+              </svg>
+            </span>
+            <span class="modo-opcion-texto">
+              <strong>Lista de síntomas</strong>
+              <small>Marca todo lo que observes</small>
+            </span>
+            <span class="modo-opcion-marca" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"></path></svg>
+            </span>
+          </button>
+          <button type="button" class="modo-opcion" data-modo="guiado" aria-pressed="false">
+            <span class="modo-opcion-icono" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="9" y="2" width="6" height="5" rx="1"></rect>
+                <rect x="2" y="17" width="6" height="5" rx="1"></rect>
+                <rect x="16" y="17" width="6" height="5" rx="1"></rect>
+                <path d="M12 7v5M5 17v-2h14v2"></path>
+              </svg>
+            </span>
+            <span class="modo-opcion-texto">
+              <strong>Asistente guiado</strong>
+              <small>Responde preguntas sí / no</small>
+            </span>
+            <span class="modo-opcion-marca" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"></path></svg>
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <div class="barra-herramientas">
+        <div class="buscador">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="m20 20-3.5-3.5"></path>
+          </svg>
+          <input id="buscador" type="search" placeholder="Buscar síntoma: pantalla azul, ruido, lento, USB…" autocomplete="off" aria-label="Buscar síntoma">
+          <button type="button" id="btn-limpiar-busqueda" class="btn-icono oculto" aria-label="Limpiar búsqueda">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"></path></svg>
+          </button>
+        </div>
+        <div class="filtros" id="filtros" role="group" aria-label="Filtrar síntomas por categoría"></div>
+      </div>
+
+      <div class="layout-diagnostico">
+        <div class="columna-sintomas">
+          <div class="lista-cabecera">
+            <div>
+              <span class="panel-etiqueta">Paso 1</span>
+              <h2>¿Qué síntomas tiene el equipo?</h2>
+            </div>
+            <div class="lista-cabecera-acciones">
+              <span id="contador-visibles" class="contador-suave">58 síntomas</span>
+              <button type="button" id="btn-limpiar-seleccion" class="btn-texto">Limpiar</button>
+            </div>
+          </div>
+
+          <div id="lista-sintomas" class="lista-sintomas"></div>
+
+          <div id="sin-resultados" class="estado-vacio oculto">
+            <span class="vacio-icono">🔎</span>
+            <h3>No encontramos ese síntoma</h3>
+            <p>Prueba con otra palabra o cambia de categoría.</p>
+            <button type="button" class="btn btn-secundario" id="btn-reset-filtros">Ver todos los síntomas</button>
+          </div>
+        </div>
+
+        <aside class="panel-analisis" aria-label="Panel de selección y análisis">
+          <div class="panel-cabecera">
+            <div>
+              <span class="panel-etiqueta">Paso 2</span>
+              <h2>Tu selección</h2>
+            </div>
+            <span id="contador-seleccion" class="contador-grande">0</span>
+          </div>
+
+          <div id="chips-seleccion" class="chips-seleccion">
+            <p class="texto-suave">Aún no has marcado síntomas.</p>
+          </div>
+
+          <div class="separador"></div>
+
+          <details class="mediciones" id="mediciones">
+            <summary>
+              <span class="resumen-titulo">Mediciones opcionales</span>
+              <span class="insignia-suave">lógica difusa</span>
+              <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"></path></svg>
+            </summary>
+            <p class="ayuda">Si conoces estos valores, la capa difusa ajusta el resultado. Si no, déjalos desactivados.</p>
+
+            <div class="medicion" data-variable="tempCPU">
+              <label class="medicion-cabecera">
+                <input type="checkbox" data-medicion="tempCPU">
+                <span>Temperatura CPU</span>
+                <output data-valor="tempCPU">70 °C</output>
+              </label>
+              <input type="range" min="0" max="100" step="1" value="70" data-rango="tempCPU" aria-label="Temperatura del CPU en grados Celsius" disabled>
+            </div>
+
+            <div class="medicion" data-variable="tempGPU">
+              <label class="medicion-cabecera">
+                <input type="checkbox" data-medicion="tempGPU">
+                <span>Temperatura GPU</span>
+                <output data-valor="tempGPU">65 °C</output>
+              </label>
+              <input type="range" min="0" max="100" step="1" value="65" data-rango="tempGPU" aria-label="Temperatura de la GPU en grados Celsius" disabled>
+            </div>
+
+            <div class="medicion" data-variable="usoDisco">
+              <label class="medicion-cabecera">
+                <input type="checkbox" data-medicion="usoDisco">
+                <span>Uso del disco</span>
+                <output data-valor="usoDisco">80 %</output>
+              </label>
+              <input type="range" min="0" max="100" step="1" value="80" data-rango="usoDisco" aria-label="Porcentaje de uso del disco" disabled>
+            </div>
+
+            <div class="medicion" data-variable="usoRAM">
+              <label class="medicion-cabecera">
+                <input type="checkbox" data-medicion="usoRAM">
+                <span>Uso de la RAM</span>
+                <output data-valor="usoRAM">75 %</output>
+              </label>
+              <input type="range" min="0" max="100" step="1" value="75" data-rango="usoRAM" aria-label="Porcentaje de uso de la memoria RAM" disabled>
+            </div>
+
+            <button type="button" id="btn-limpiar-mediciones" class="btn-texto btn-limpiar-mediciones">Quitar mediciones</button>
+          </details>
+
+          <button type="button" id="btn-analizar" class="btn btn-primario btn-grande" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"></path>
+              <circle cx="12" cy="12" r="4"></circle>
+            </svg>
+            Analizar
+          </button>
+          <p class="nota-pie">Resultado orientativo. No reemplaza la revisión de un técnico.</p>
+        </aside>
+      </div>
+
+      <!-- ======================= ASISTENTE GUIADO ======================= -->
+      <div id="bloque-guiado" class="bloque-guiado oculto">
+        <div class="guiado-tarjeta">
+          <div id="guiado-cabecera" class="guiado-cabecera oculto">
+            <div class="guiado-cabecera-info">
+              <span class="guiado-etiqueta">Asistente guiado</span>
+              <span id="guiado-paso" class="guiado-paso">Pregunta 1</span>
+            </div>
+            <span id="guiado-nivel" class="guiado-nivel">Nivel 1</span>
+          </div>
+
+          <div id="guiado-camino" class="guiado-camino oculto" aria-label="Respuestas dadas"></div>
+
+          <div id="guiado-intro" class="guiado-intro">
+            <span class="guiado-icono-grande" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="9" y="2" width="6" height="5" rx="1"></rect>
+                <rect x="2" y="17" width="6" height="5" rx="1"></rect>
+                <rect x="16" y="17" width="6" height="5" rx="1"></rect>
+                <path d="M12 7v5M5 17v-2h14v2"></path>
+              </svg>
+            </span>
+            <span class="eyebrow">Asistente guiado</span>
+            <h2>El sistema te hace las preguntas</h2>
+            <p class="guiado-intro-texto">
+              Si no sabes qué síntomas marcar, el árbol de decisión te guía con preguntas
+              de sí o no. En cada paso elige el síntoma que más reduce la incertidumbre.
+            </p>
+            <div class="guiado-pasos">
+              <div class="guiado-paso-item">
+                <span class="guiado-paso-numero">1</span>
+                <p>El árbol elige la pregunta más informativa.</p>
+              </div>
+              <div class="guiado-paso-item">
+                <span class="guiado-paso-numero">2</span>
+                <p>Respondes <strong>Sí</strong> o <strong>No</strong> según el equipo.</p>
+              </div>
+              <div class="guiado-paso-item">
+                <span class="guiado-paso-numero">3</span>
+                <p>Al final, el ensamble calcula el diagnóstico completo.</p>
+              </div>
+            </div>
+            <p id="guiado-aviso-seleccion" class="guiado-aviso oculto"></p>
+            <button type="button" id="btn-iniciar-guiado" class="btn btn-primario btn-grande" disabled>
+              Entrenando modelos…
+            </button>
+            <p class="nota-pie">Puedes terminar antes si no estás seguro. El asistente no reemplaza a un técnico.</p>
+          </div>
+
+          <div id="guiado-pregunta" class="guiado-pregunta oculto">
+            <span id="guiado-categoria" class="guiado-categoria"></span>
+            <h2 id="guiado-texto-pregunta" tabindex="-1" aria-live="polite"></h2>
+            <p class="guiado-ayuda">Responde con lo que observes en el equipo. Si dudas, puedes terminar y ver un resultado parcial.</p>
+            <div class="guiado-respuestas">
+              <button type="button" id="btn-guiado-si" class="btn btn-primario btn-grande">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L20 7"></path></svg>
+                Sí, lo presenta
+              </button>
+              <button type="button" id="btn-guiado-no" class="btn btn-secundario btn-grande">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>
+                No lo presenta
+              </button>
+            </div>
+            <div class="guiado-controles">
+              <button type="button" id="btn-guiado-atras" class="btn-texto" disabled>← Atrás</button>
+              <button type="button" id="btn-guiado-terminar" class="btn-texto">No estoy seguro, terminar</button>
+            </div>
+          </div>
+
+          <div id="guiado-resumen" class="guiado-resumen oculto">
+            <span id="guiado-resumen-eyebrow" class="eyebrow">Resultado del árbol</span>
+            <h2 id="guiado-resumen-titulo">El árbol llegó a una conclusión</h2>
+            <p id="guiado-resumen-texto" class="guiado-resumen-texto"></p>
+            <div class="guiado-hipotesis">
+              <div>
+                <small id="guiado-hipotesis-etiqueta">Causa más probable en esta rama</small>
+                <strong id="guiado-causa-hoja"></strong>
+              </div>
+              <span id="guiado-prob-hoja" class="guiado-hipotesis-porcentaje"></span>
+            </div>
+            <div id="guiado-distribucion" class="guiado-distribucion"></div>
+            <div id="guiado-alerta" class="guiado-alerta oculto"></div>
+            <div class="guiado-acciones">
+              <button type="button" id="btn-guiado-final" class="btn btn-primario btn-grande">Ver diagnóstico completo</button>
+              <button type="button" id="btn-guiado-reiniciar" class="btn btn-secundario">Volver a empezar</button>
+            </div>
+            <div class="guiado-controles">
+              <button type="button" id="btn-guiado-resumen-atras" class="btn-texto">← Corregir última respuesta</button>
+            </div>
+            <p class="nota-pie">El resultado final combina reglas, Naive Bayes, árbol de decisión y lógica difusa.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="barra-movil" id="barra-movil">
+        <div class="barra-movil-info">
+          <strong id="contador-movil">0</strong>
+          <span>síntomas marcados</span>
+        </div>
+        <button type="button" id="btn-analizar-movil" class="btn btn-primario" disabled>Analizar</button>
+      </div>
+    </section>
+
+    <!-- ============================ VISTA: RESULTADO ============================ -->
+    <section id="vista-resultado" class="vista" aria-labelledby="titulo-resultado">
+      <div id="contenido-resultado"></div>
+    </section>
+
+    <!-- ============================ VISTA: HISTORIAL ============================ -->
+    <section id="vista-historial" class="vista" aria-labelledby="titulo-historial">
+      <div class="cabecera-vista">
+        <div>
+          <span class="eyebrow">Registro local</span>
+          <h1 id="titulo-historial">Historial de diagnósticos</h1>
+          <p>Se guarda solo en este navegador. Nada se envía a internet.</p>
+        </div>
+        <button type="button" id="btn-vaciar-historial" class="btn btn-peligro-suave">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 10v6M14 10v6"></path></svg>
+          Vaciar historial
+        </button>
+      </div>
+      <div id="lista-historial"></div>
+    </section>
+
+    <!-- ============================ VISTA: MODELOS ============================ -->
+    <section id="vista-modelos" class="vista" aria-labelledby="titulo-modelos">
+      <div class="cabecera-vista">
+        <div>
+          <span class="eyebrow">Laboratorio de modelos</span>
+          <h1 id="titulo-modelos">Modelos y métricas</h1>
+          <p>Así razona el sistema por dentro y qué tan bien funciona cada técnica.</p>
+        </div>
+      </div>
+      <div id="contenido-modelos"></div>
+    </section>
+
+    <!-- ============================ VISTA: ACERCA DE ============================ -->
+    <section id="vista-acerca" class="vista" aria-labelledby="titulo-acerca">
+      <div class="cabecera-vista">
+        <div>
+          <span class="eyebrow">Documentación</span>
+          <h1 id="titulo-acerca">Cómo funciona DiagnostiPC</h1>
+          <p>Un sistema híbrido que combina reglas expertas, Naive Bayes y árboles de decisión.</p>
+        </div>
+      </div>
+
+      <div class="prosa">
+        <div class="tarjeta">
+          <h2>El problema</h2>
+          <p>
+            Diagnosticar una computadora a partir de síntomas no es trivial: dos fallas
+            distintas pueden producir el mismo síntoma y un mismo síntoma puede tener
+            varias causas. Por eso el sistema no usa una sola técnica, sino un
+            <strong>ensamble</strong> de cuatro enfoques que se complementan.
+          </p>
+        </div>
+
+        <div class="grid-metodos">
+          <article class="tarjeta metodo">
+            <span class="metodo-numero">01</span>
+            <h3>Sistema experto</h3>
+            <p>Reglas <code>SI … ENTONCES</code> escritas por un especialista. Usa encadenamiento hacia adelante y factores de certeza para ponderar cada hipótesis.</p>
+            <span class="metodo-peso">50 % del ensamble</span>
+          </article>
+          <article class="tarjeta metodo">
+            <span class="metodo-numero">02</span>
+            <h3>Naive Bayes</h3>
+            <p>Clasificador probabilístico con suavizado de Laplace. Aprende qué síntomas son típicos de cada causa a partir de 1 800 casos sintéticos.</p>
+            <span class="metodo-peso">30 % del ensamble</span>
+          </article>
+          <article class="tarjeta metodo">
+            <span class="metodo-numero">03</span>
+            <h3>Árbol de decisión</h3>
+            <p>ID3 con ganancia de información. Genera preguntas jerárquicas y también se usa para el modo guiado de preguntas y respuestas.</p>
+            <span class="metodo-peso">20 % del ensamble</span>
+          </article>
+          <article class="tarjeta metodo">
+            <span class="metodo-numero">04</span>
+            <h3>Lógica difusa</h3>
+            <p>Convierte mediciones imprecisas (temperatura, uso de disco o RAM) en conjuntos lingüísticos y refuerza las causas relacionadas.</p>
+            <span class="metodo-peso">Ajuste de hasta +12 pts</span>
+          </article>
+        </div>
+
+        <div class="tarjeta">
+          <h2>El ensamble</h2>
+          <p>Cada modelo devuelve una lista de causas con un puntaje. El sistema normaliza y combina:</p>
+          <pre class="formula">puntaje = 0.50 × reglas + 0.30 × Bayes + 0.20 × árbol + ajuste difuso</pre>
+          <p>
+            El resultado final es un <strong>índice de confianza de 0 a 100</strong>, no una
+            probabilidad estadística. La app muestra el aporte de cada modelo para que
+            puedas auditar la decisión.
+          </p>
+        </div>
+
+        <div class="tarjeta">
+          <h2>Dataset y evaluación</h2>
+          <p>
+            Los 1 800 casos se generan a partir de las reglas con una semilla fija, se
+            agrega ruido controlado y se dividen 80 % entrenamiento / 20 % prueba. Naive
+            Bayes y el árbol se evalúan con <em>accuracy</em>, <em>macro-F1</em> y <em>top-3</em>.
+          </p>
+          <p class="aviso">
+            <strong>Limitación honesta:</strong> un dataset sintético sirve para demostrar
+            la arquitectura, pero no reemplaza casos reales. En producción habría que
+            recolectar un historial de fallas y validar con técnicos.
+          </p>
+        </div>
+
+        <div class="tarjeta">
+          <h2>Privacidad y alcance</h2>
+          <p>
+            Todo corre en el navegador: no hay servidor, no se envían datos y funciona
+            sin internet. El historial se guarda en <code>localStorage</code> y puedes
+            borrarlo cuando quieras.
+          </p>
+          <p>
+            El diagnóstico es <strong>orientativo</strong>. Antes de abrir el equipo,
+            desconéctalo de la corriente. Si hay olor a quemado, chispas o riesgo
+            eléctrico, acude a un técnico certificado.
+          </p>
+        </div>
+
+        <div class="tarjeta">
+          <h2>Tecnologías</h2>
+          <div class="tecnologias">
+            <span>HTML5</span><span>CSS3</span><span>JavaScript</span>
+            <span>Naive Bayes</span><span>ID3</span><span>Mamdani / Sugeno</span>
+            <span>localStorage</span><span>SVG</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Informe que solo aparece al imprimir -->
+  <div id="zona-impresion" aria-hidden="true"></div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/datos.js"></script>
+  <script src="js/motor-reglas.js"></script>
+  <script src="js/dataset.js"></script>
+  <script src="js/naive-bayes.js"></script>
+  <script src="js/arbol-decision.js"></script>
+  <script src="js/logica-difusa.js"></script>
+  <script src="js/ensamble.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
