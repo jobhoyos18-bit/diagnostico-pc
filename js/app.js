@@ -1276,9 +1276,9 @@
       : '<tr><td colspan="3">Sin otras hipótesis en la hoja.</td></tr>';
 
     const htmlCamino = resultado.camino.length
-      ? resultado.camino.map((paso, indice) => {
+      ? resultado.camino.map((paso) => {
           const sintoma = SINTOMAS_POR_ID[paso.feature];
-          return `<li>${indice + 1}. ${escapar(sintoma ? sintoma.texto : paso.feature)} → <strong>${paso.respuesta ? 'Sí' : 'No'}</strong></li>`;
+          return `<li>${escapar(sintoma ? sintoma.texto : paso.feature)} → <strong>${paso.respuesta ? 'Sí' : 'No'}</strong></li>`;
         }).join('')
       : '<li>El árbol llegó a una hoja sin hacer preguntas.</li>';
 
