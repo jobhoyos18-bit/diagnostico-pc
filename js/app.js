@@ -67,7 +67,7 @@
     buscar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>'
   };
 
-  const CLAVE_HISTORIAL = 'diagnosticopc_historial_v1';
+  const CLAVE_HISTORIAL = 'diagnosticopc_historial_v2';
   const MAX_HISTORIAL = 40;
 
   /* ------------------------------ ESTADO ------------------------------ */
@@ -77,10 +77,9 @@
     seleccionados: new Set(),
     categoria: 'todas',
     busqueda: '',
-    mediciones: { tempCPU: null, tempGPU: null, usoDisco: null, usoRAM: null },
     modelos: null,
     listo: false,
-    errorIA: false,
+    errorEntrenamiento: false,
     resultado: null,
     ultimoAnalisis: null,
     historial: [],
@@ -98,11 +97,6 @@
 
   /* ------------------------------ INICIO ------------------------------ */
   function iniciar() {
-    const erroresBase = MotorReglas.validarBase();
-    if (erroresBase.length > 0) {
-      console.warn('[DiagnostiPC] Errores en la base de conocimiento:', erroresBase);
-    }
-
     $('#stat-sintomas').textContent = SINTOMAS.length;
     $('#stat-reglas').textContent = REGLAS.length;
 
@@ -116,7 +110,7 @@
     entrenarModelos();
   }
 
-  /* ------------------------------ MODELOS ------------------------------ */
+  /* ------------------------------ ÁRBOL ID3 ------------------------------ */
   function entrenarModelos() {
     const estadoEl = $('#estado-modelos');
     const textoEl = $('#texto-estado-modelos');
@@ -125,39 +119,39 @@
     setTimeout(() => {
       try {
         const dataset = Dataset.obtener();
-        const nb = NaiveBayes.entrenar(dataset.entrenamiento);
         const arbol = ArbolDeDecision.entrenar(dataset.entrenamiento, {
           maxProfundidad: 16,
           minMuestras: 8
         });
-        const metricasNB = NaiveBayes.evaluar(nb, dataset.prueba);
         const metricasArbol = ArbolDeDecision.evaluar(arbol, dataset.prueba);
 
-        estado.modelos = { dataset, bayes: nb, arbol, metricasNB, metricasArbol };
+        estado.modelos = { dataset, arbol, metricasArbol };
         estado.listo = true;
 
         estadoEl.classList.add('listo');
-        textoEl.textContent = 'Modelos listos';
+        textoEl.textContent = 'Árbol listo';
+        $('#stat-hojas').textContent = arbol.hojas;
         actualizarSeleccion();
         renderizarGuiado();
 
         if (estado.vista === 'modelos') renderizarModelos();
 
-        console.info('[DiagnostiPC] Modelos entrenados', {
+        console.info('[DiagnostiPC] Árbol ID3 entrenado', {
           casos: dataset.filas.length,
           entrenamiento: dataset.entrenamiento.length,
           prueba: dataset.prueba.length,
-          accuracyNB: metricasNB.accuracy,
-          accuracyArbol: metricasArbol.accuracy,
-          hojasArbol: arbol.hojas
+          accuracy: metricasArbol.accuracy,
+          hojas: arbol.hojas,
+          nodos: arbol.nodos,
+          profundidad: arbol.profundidad
         });
       } catch (error) {
         console.error(error);
-        estado.errorIA = true;
+        estado.errorEntrenamiento = true;
         estadoEl.classList.add('error');
         textoEl.textContent = 'Error al entrenar';
         renderizarGuiado();
-        mostrarToast('No se pudieron entrenar los modelos. Revisa la consola.', 'error');
+        mostrarToast('No se pudo entrenar el árbol. Revisa la consola.', 'error');
       }
     }, 80);
   }
@@ -304,55 +298,36 @@
     actualizarSeleccion();
   }
 
-  /* ------------------------------ MEDICIONES ------------------------------ */
-  function actualizarMedicionUI(variable) {
-    const variableConfig = LogicaDifusa.VARIABLES[variable];
-    const checkbox = $(`input[data-medicion="${variable}"]`);
-    const rango = $(`input[data-rango="${variable}"]`);
-    const salida = $(`[data-valor="${variable}"]`);
-    if (!variableConfig || !checkbox || !rango || !salida) return;
+  /* ------------------------------ ANÁLISIS CON EL ÁRBOL ------------------------------ */
+  const REGLAS_POR_CAUSA = Object.fromEntries(REGLAS.map((regla) => [regla.causa, regla]));
 
-    const activa = checkbox.checked;
-    rango.disabled = !activa;
-    checkbox.closest('.medicion').classList.toggle('activa', activa);
+  function analizarConArbol(sintomas) {
+    const arbol = estado.modelos.arbol;
+    const prediccion = ArbolDeDecision.predecir(arbol, sintomas);
+    const regla = REGLAS_POR_CAUSA[prediccion.causa] || null;
+    const hoja = prediccion.hoja;
+    const pasos = prediccion.camino.length;
 
-    const valor = Number(rango.value);
-    salida.textContent = `${valor} ${variableConfig.unidad}`;
+    const resumen = `El árbol hizo ${pasos} pregunta${pasos === 1 ? '' : 's'} y llegó a una hoja con ${hoja.muestras} caso${hoja.muestras === 1 ? '' : 's'} de entrenamiento. En esa hoja, ${Math.round(prediccion.confianza)} % de los casos corresponden a ${prediccion.causa}.`;
 
-    estado.mediciones[variable] = activa ? valor : null;
+    return {
+      causa: prediccion.causa,
+      componente: regla ? regla.componente : 'Componente por confirmar',
+      gravedad: regla ? regla.gravedad : 'media',
+      confianza: prediccion.confianza,
+      distribucion: prediccion.distribucion,
+      camino: prediccion.camino,
+      hoja,
+      regla,
+      evidencias: sintomas,
+      alternativas: prediccion.distribucion.slice(1, 5),
+      resumen
+    };
   }
 
-  function limpiarMediciones() {
-    for (const variable of Object.keys(LogicaDifusa.VARIABLES)) {
-      const variableConfig = LogicaDifusa.VARIABLES[variable];
-      const checkbox = $(`input[data-medicion="${variable}"]`);
-      const rango = $(`input[data-rango="${variable}"]`);
-      const salida = $(`[data-valor="${variable}"]`);
-      if (!checkbox || !rango || !salida) continue;
-
-      checkbox.checked = false;
-      rango.value = variableConfig.valorPorDefecto;
-      rango.disabled = true;
-      salida.textContent = `${variableConfig.valorPorDefecto} ${variableConfig.unidad}`;
-      checkbox.closest('.medicion').classList.remove('activa');
-      estado.mediciones[variable] = null;
-    }
-  }
-
-  function leerMediciones() {
-    const mediciones = {};
-    for (const [variable, valor] of Object.entries(estado.mediciones)) {
-      if (valor !== null && Number.isFinite(Number(valor))) {
-        mediciones[variable] = Number(valor);
-      }
-    }
-    return mediciones;
-  }
-
-  /* ------------------------------ ANÁLISIS ------------------------------ */
   function analizar() {
     if (!estado.listo) {
-      mostrarToast('Los modelos todavía se están entrenando. Espera un momento.', 'error');
+      mostrarToast('El árbol todavía se está entrenando. Espera un momento.', 'error');
       return;
     }
     if (estado.seleccionados.size === 0) {
@@ -361,21 +336,15 @@
     }
 
     const sintomas = Array.from(estado.seleccionados);
-    const mediciones = leerMediciones();
     const fecha = new Date().toISOString();
 
     try {
-      const resultado = Ensamble.analizar({
-        sintomas,
-        mediciones,
-        modelos: estado.modelos
-      });
+      const resultado = analizarConArbol(sintomas);
 
       estado.resultado = resultado;
-      guardarEnHistorial(resultado, sintomas, mediciones, fecha, 'lista');
+      guardarEnHistorial(resultado, sintomas, fecha, 'lista');
       renderizarResultado(resultado, {
         sintomas,
-        mediciones,
         fecha,
         desdeHistorial: false,
         metodo: 'lista'
@@ -444,9 +413,9 @@
       botonIniciar.disabled = !estado.listo;
       botonIniciar.textContent = estado.listo
         ? 'Comenzar cuestionario'
-        : estado.errorIA
-          ? 'Modelos no disponibles'
-          : 'Entrenando modelos…';
+        : estado.errorEntrenamiento
+          ? 'Árbol no disponible'
+          : 'Entrenando árbol…';
 
       const aviso = $('#guiado-aviso-seleccion');
       const cantidad = estado.seleccionados.size;
@@ -530,7 +499,7 @@
       ? 'El árbol llegó a una conclusión'
       : 'Esto es lo que ve el árbol hasta ahora';
     $('#guiado-resumen-texto').textContent = esHoja
-      ? 'Con tus respuestas, el árbol de decisión llegó a esta hoja. El ensamble completo contrastará esta hipótesis con el motor de reglas y Naive Bayes.'
+      ? 'Con tus respuestas, el árbol de decisión llegó a esta hoja. Abajo tienes la distribución de causas y el diagnóstico completo.'
       : 'Terminaste antes de llegar a una hoja. Esta es la lectura del nodo actual; puedes completar el diagnóstico con los síntomas que confirmaste.';
 
     $('#guiado-hipotesis-etiqueta').textContent = esHoja
@@ -552,7 +521,7 @@
     const sinSintomas = g.sintomas.size === 0;
     const alerta = $('#guiado-alerta');
     if (sinSintomas) {
-      alerta.innerHTML = `${ICONOS.alerta}<div><strong>No confirmaste ningún síntoma.</strong> El ensamble necesita al menos una respuesta “Sí” para calcular el diagnóstico. Vuelve a empezar o usa la lista de síntomas.</div>`;
+      alerta.innerHTML = `${ICONOS.alerta}<div><strong>No confirmaste ningún síntoma.</strong> El árbol necesita al menos una respuesta “Sí” para calcular el diagnóstico. Vuelve a empezar o usa la lista de síntomas.</div>`;
       alerta.classList.remove('oculto');
     } else {
       alerta.innerHTML = '';
@@ -565,12 +534,11 @@
 
   function iniciarGuiado() {
     if (!estado.listo || !estado.modelos || !estado.modelos.arbol) {
-      mostrarToast('Los modelos todavía se están entrenando. Espera un momento.', 'error');
+      mostrarToast('El árbol todavía se está entrenando. Espera un momento.', 'error');
       return;
     }
 
     limpiarSeleccion();
-    limpiarMediciones();
 
     estado.guiado = {
       iniciado: true,
@@ -663,23 +631,13 @@
     }
 
     try {
-      const resultado = Ensamble.analizar({
-        sintomas,
-        mediciones: {},
-        modelos: estado.modelos
-      });
-
-      if (!resultado.resultados.length) {
-        mostrarToast('Con esos síntomas no hay evidencia suficiente. Prueba con más respuestas o usa la lista.', 'error');
-        return;
-      }
+      const resultado = analizarConArbol(sintomas);
 
       const fecha = new Date().toISOString();
       estado.resultado = resultado;
-      guardarEnHistorial(resultado, sintomas, {}, fecha, 'guiado');
+      guardarEnHistorial(resultado, sintomas, fecha, 'guiado');
       renderizarResultado(resultado, {
         sintomas,
-        mediciones: {},
         fecha,
         desdeHistorial: false,
         metodo: 'guiado'
@@ -700,102 +658,70 @@
   /* ------------------------------ RESULTADO ------------------------------ */
   function renderizarResultado(resultado, opciones = {}) {
     const contenedor = $('#contenido-resultado');
-    const top = resultado.resultados[0];
     const fecha = opciones.fecha || new Date().toISOString();
     const sintomas = opciones.sintomas || Array.from(estado.seleccionados);
-    const mediciones = opciones.mediciones || leerMediciones();
     const metodo = opciones.metodo || 'lista';
 
-    estado.ultimoAnalisis = { resultado, sintomas, mediciones, fecha, metodo };
+    estado.ultimoAnalisis = { resultado, sintomas, fecha, metodo };
 
-    if (!top) {
+    if (!resultado || !resultado.causa) {
       contenedor.innerHTML = `
         <div class="estado-vacio" style="margin-top:40px">
-          <span class="vacio-icono">🤔</span>
+          <span class="vacio-icono">🌳</span>
           <h3>No se pudo determinar una causa</h3>
-          <p>Los síntomas marcados no coinciden con ninguna regla ni patrón conocido. Prueba agregando más síntomas.</p>
+          <p>Los síntomas marcados no permitieron llegar a una hoja con una causa clara. Prueba agregando más síntomas.</p>
           <button type="button" class="btn btn-primario" data-accion="nuevo">Volver a intentar</button>
         </div>`;
       return;
     }
 
-    const confianza = top.puntaje;
+    const confianza = Math.round(resultado.confianza);
     const nivel = NIVELES_CONFIANZA.find((n) => confianza >= n.min) || NIVELES_CONFIANZA[NIVELES_CONFIANZA.length - 1];
-    const gravedad = ETIQUETAS_GRAVEDAD[top.gravedad] || 'Media';
+    const gravedad = ETIQUETAS_GRAVEDAD[resultado.gravedad] || 'Media';
+    const regla = resultado.regla;
+    const hoja = resultado.hoja || { muestras: 0, profundidad: 0 };
     const circunferencia = 2 * Math.PI * 54;
     const desplazamiento = circunferencia * (1 - confianza / 100);
 
-    const textosConsenso = {
-      3: 'Los 3 modelos coinciden',
-      2: '2 de 3 modelos coinciden',
-      1: 'Solo 1 modelo lo señala',
-      0: 'Sin coincidencia entre modelos'
-    };
-    const textoConsenso = textosConsenso[top.enTop] || textosConsenso[0];
     const insigniaMetodo = metodo === 'guiado'
       ? `<span class="insignia insignia-metodo">${ICONOS.arbol} Cuestionario guiado</span>`
       : '';
 
-    const regla = top.regla;
     const explicacion = regla
       ? regla.explicacion
-      : `La hipótesis "${top.causa}" aparece en el resultado combinado de los modelos, aunque no hay una regla experta específica que la respalde.`;
+      : `El árbol agrupó estos síntomas en la causa "${resultado.causa}". Confírmala con pruebas de hardware antes de reemplazar componentes.`;
+
     const prueba = regla
       ? regla.prueba
       : 'Confirma la hipótesis con pruebas de hardware y revisa el Visor de eventos de Windows antes de reemplazar componentes.';
-    const pasos = regla
-      ? regla.soluciones
-      : [
-          'Respalda la información importante antes de hacer cambios.',
-          'Revisa el Visor de eventos y las temperaturas del equipo.',
-          'Prueba los componentes sospechosos uno por uno.',
-          'Si no puedes confirmarlo, consulta con un técnico.'
-        ];
 
-    const evidencias = regla
-      ? regla.coincidencias
-          .map((c) => SINTOMAS_POR_ID[c.id]?.texto)
-          .filter(Boolean)
-      : sintomas.map((id) => SINTOMAS_POR_ID[id]?.texto).filter(Boolean);
-
-    const aportes = [
-      { nombre: 'Motor de reglas', valor: top.aportes.reglas, peso: 'peso 50 %', clase: '' },
-      { nombre: 'Naive Bayes', valor: top.aportes.bayes, peso: 'peso 30 %', clase: 'verde' },
-      { nombre: 'Árbol de decisión', valor: top.aportes.arbol, peso: 'peso 20 %', clase: 'amarilla' },
-      {
-        nombre: 'Lógica difusa',
-        valor: resultado.difuso.activo ? top.aportes.difuso : null,
-        peso: resultado.difuso.activo ? 'ajuste al alza' : 'sin mediciones',
-        clase: ''
-      }
+    const pasos = regla && Array.isArray(regla.soluciones) ? regla.soluciones : [
+      'Respalda la información importante antes de hacer cambios.',
+      'Revisa el Visor de eventos y las temperaturas del equipo.',
+      'Prueba los componentes sospechosos uno por uno.',
+      'Si no puedes confirmarlo, consulta con un técnico.'
     ];
 
-    const otras = resultado.resultados.slice(1, 5);
+    const evidencias = sintomas.map((id) => SINTOMAS_POR_ID[id]?.texto).filter(Boolean);
+    const alternativas = resultado.alternativas || [];
+    const distribucion = resultado.distribucion || [];
 
-    const htmlOtras = otras.length
-      ? otras.map((otra) => `
-          <div class="otra-causa">
-            <div class="otra-causa-info">
-              <div class="otra-causa-nombre">
-                <span class="punto-gravedad ${otra.gravedad}"></span>${escapar(otra.causa)}
+    const htmlOtras = alternativas.length
+      ? alternativas.map((otra) => {
+          const reglaOtra = REGLAS_POR_CAUSA[otra.causa];
+          const gravedadOtra = reglaOtra ? reglaOtra.gravedad : 'media';
+          return `
+            <div class="otra-causa">
+              <div class="otra-causa-info">
+                <div class="otra-causa-nombre">
+                  <span class="punto-gravedad ${gravedadOtra}"></span>${escapar(otra.causa)}
+                </div>
               </div>
-            </div>
-            <span class="otra-causa-porcentaje">${otra.puntaje} %</span>
-            ${barra(otra.puntaje)}
-          </div>
-        `).join('')
-      : '<p class="texto-suave">No hay otras hipótesis con evidencia suficiente.</p>';
-
-    const htmlAportes = aportes.map((aporte) => `
-      <div class="aporte">
-        <div class="aporte-cabecera">
-          <span>${escapar(aporte.nombre)}</span>
-          <strong>${aporte.valor === null ? '—' : `${Math.round(aporte.valor)} %`}</strong>
-        </div>
-        ${barra(aporte.valor || 0, aporte.clase)}
-        <small>${escapar(aporte.peso)}</small>
-      </div>
-    `).join('');
+              <span class="otra-causa-porcentaje">${Math.round(otra.probabilidad)} %</span>
+              ${barra(otra.probabilidad)}
+            </div>`;
+        }).join('')
+      : '<p class="texto-suave">La hoja no contiene otras causas con casos de entrenamiento.</p>';
 
     const htmlEvidencias = evidencias.length
       ? evidencias.map((texto) => `<span class="chip-evidencia">${escapar(texto)}</span>`).join('')
@@ -803,59 +729,25 @@
 
     const htmlPasos = pasos.map((paso) => `<li>${escapar(paso)}</li>`).join('');
 
-    const desgloseReglas = resultado.modelosTop.reglas
-      .map((r) => `<li><strong>${escapar(r.causa)}</strong><span>${r.confianza} %</span></li>`)
-      .join('') || '<li><span>Sin coincidencias</span></li>';
+    const htmlCamino = resultado.camino.length
+      ? resultado.camino.map((paso, indice) => {
+          const sintoma = SINTOMAS_POR_ID[paso.feature];
+          return `
+            <li>
+              <span class="camino-paso">${indice + 1}</span>
+              <span class="camino-texto">${escapar(sintoma ? sintoma.texto : paso.feature)}</span>
+              <span class="camino-respuesta ${paso.respuesta ? 'si' : 'no'}">${paso.respuesta ? 'Sí' : 'No'}</span>
+            </li>`;
+        }).join('')
+      : '<li><span class="camino-texto">El árbol llegó a una hoja sin hacer preguntas.</span></li>';
 
-    const desgloseBayes = resultado.modelosTop.bayes
-      .map((b) => `<li><strong>${escapar(b.causa)}</strong><span>${porcentaje(b.probabilidad)}</span></li>`)
-      .join('');
-
-    const desgloseArbol = resultado.modelosTop.arbol
-      .map((a) => `<li><strong>${escapar(a.causa)}</strong><span>${porcentaje(a.probabilidad)}</span></li>`)
-      .join('');
-
-    const camino = resultado.arbol.camino
-      .map((paso) => {
-        const sintoma = SINTOMAS_POR_ID[paso.feature];
-        return `${escapar(sintoma ? sintoma.texto : paso.feature)}: <strong>${paso.respuesta ? 'Sí' : 'No'}</strong>`;
-      })
-      .join(' → ');
-
-    const htmlDifuso = resultado.difuso.activo
-      ? `<div class="modelo-col ancho-completo">
-          <h4>Lectura difusa de las mediciones</h4>
-          <div class="evidencia-chips">
-            ${resultado.difuso.resumen.map((r) => `
-              <span class="chip-evidencia">${escapar(r.nombre)}: ${r.valor}${escapar(r.unidad)} → ${escapar(r.etiqueta)} (${Math.round(r.grado * 100)} %)</span>
-            `).join('')}
-          </div>
-          ${resultado.difuso.reglasActivadas.length ? `
-            <div class="camino-arbol" style="margin-top:10px">
-              ${resultado.difuso.reglasActivadas.map((r) => `SI ${escapar(r.nombreVariable)} es ${escapar(r.etiquetaConjunto.toLowerCase())} → refuerza la causa (${r.activacion} %)`).join('<br>')}
-            </div>` : ''}
-        </div>`
-      : '';
-
-    const htmlMediciones = resultado.difuso.activo
-      ? `<div class="bloque">
-          <div class="bloque-titulo">
-            <span class="icono">${ICONOS.difuso}</span>
-            <h3>Lectura difusa</h3>
-          </div>
-          <p>Las mediciones se tradujeron a conjuntos lingüísticos y ajustaron las hipótesis relacionadas.</p>
-          <div class="evidencia-chips">
-            ${resultado.difuso.resumen.map((r) => `<span class="chip-evidencia">${escapar(r.nombre)}: ${r.valor}${escapar(r.unidad)} → ${escapar(r.etiqueta)}</span>`).join('')}
-          </div>
-        </div>`
-      : '';
-
-    const avisoDiscrepancia = top.enTop < 2
-      ? `<div class="aviso-discrepancia">
-          ${ICONOS.alerta}
-          <div><strong>Los modelos no coinciden del todo.</strong> La causa principal la señala solo una parte del ensamble. Tómalo como una hipótesis a confirmar, no como un hecho.</div>
-        </div>`
-      : '';
+    const htmlDistribucion = distribucion.length
+      ? distribucion.map((item) => `
+          <tr${item.causa === resultado.causa ? ' class="fila-principal"' : ''}>
+            <td>${escapar(item.causa)}</td>
+            <td class="num">${Math.round(item.probabilidad)} %</td>
+          </tr>`).join('')
+      : '<tr><td colspan="2">Sin datos</td></tr>';
 
     contenedor.innerHTML = `
       <div class="resultado-encabezado">
@@ -876,8 +768,8 @@
           <svg viewBox="0 0 140 140" aria-hidden="true">
             <defs>
               <linearGradient id="gradAnillo" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#22d3ee"></stop>
-                <stop offset="100%" stop-color="#818cf8"></stop>
+                <stop offset="0%" stop-color="#52525b"></stop>
+                <stop offset="100%" stop-color="#18181b"></stop>
               </linearGradient>
             </defs>
             <circle class="pista" cx="70" cy="70" r="54"></circle>
@@ -893,23 +785,35 @@
 
         <div class="hero-resultado-texto">
           <div class="fila-insignias">
-            <span class="insignia gravedad-${top.gravedad}">Gravedad ${escapar(gravedad)}</span>
-            <span class="insignia ${top.enTop >= 2 ? 'consenso' : 'disenso'}">${escapar(textoConsenso)}</span>
+            <span class="insignia gravedad-${resultado.gravedad}">Gravedad ${escapar(gravedad)}</span>
             <span class="insignia">${escapar(nivel.etiqueta)}</span>
             ${insigniaMetodo}
           </div>
-          <h2>${escapar(top.causa)}</h2>
-          <p class="resultado-componente">Componente o área: <strong>${escapar(top.componente)}</strong></p>
+          <h2>${escapar(resultado.causa)}</h2>
+          <p class="resultado-componente">Componente o área: <strong>${escapar(resultado.componente)}</strong></p>
           <p class="resultado-resumen">${escapar(resultado.resumen)}</p>
 
-          <div class="grid-aportes">${htmlAportes}</div>
+          <div class="grid-aportes">
+            <div class="aporte">
+              <div class="aporte-cabecera"><span>Casos en la hoja</span><strong>${hoja.muestras}</strong></div>
+              <small>casos de entrenamiento</small>
+            </div>
+            <div class="aporte">
+              <div class="aporte-cabecera"><span>Preguntas</span><strong>${resultado.camino.length}</strong></div>
+              <small>hasta llegar a la hoja</small>
+            </div>
+            <div class="aporte">
+              <div class="aporte-cabecera"><span>Profundidad</span><strong>${hoja.profundidad}</strong></div>
+              <small>nivel dentro del árbol</small>
+            </div>
+          </div>
         </div>
       </div>
 
       <div class="grid-resultado">
         <div class="bloque">
           <div class="bloque-titulo">
-            <span class="icono">${ICONOS.cerebro}</span>
+            <span class="icono">${ICONOS.arbol}</span>
             <h3>¿Por qué se llegó a esta conclusión?</h3>
           </div>
           <p>${escapar(explicacion)}</p>
@@ -918,8 +822,8 @@
 
         <div class="bloque">
           <div class="bloque-titulo">
-            <span class="icono">${ICONOS.reglas}</span>
-            <h3>Otras posibles causas</h3>
+            <span class="icono">${ICONOS.chispa}</span>
+            <h3>Otras causas en la misma hoja</h3>
           </div>
           <div class="otras-causas">${htmlOtras}</div>
         </div>
@@ -943,30 +847,25 @@
         </div>
       </div>
 
-      ${htmlMediciones}
-
-      ${avisoDiscrepancia}
-
       <details class="desglose">
         <summary>
-          Ver desglose de los modelos
+          Ver recorrido del árbol
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
         </summary>
         <div class="desglose-cuerpo">
           <div class="modelo-col">
-            <h4>Motor de reglas · top 3</h4>
-            <ol>${desgloseReglas}</ol>
+            <h4>Preguntas y respuestas</h4>
+            <ol class="camino-lista">${htmlCamino}</ol>
           </div>
           <div class="modelo-col">
-            <h4>Naive Bayes · top 3</h4>
-            <ol>${desgloseBayes}</ol>
+            <h4>Distribución de la hoja</h4>
+            <div class="tabla-envoltura">
+              <table class="tabla">
+                <thead><tr><th>Causa</th><th class="num">%</th></tr></thead>
+                <tbody>${htmlDistribucion}</tbody>
+              </table>
+            </div>
           </div>
-          <div class="modelo-col">
-            <h4>Árbol de decisión · top 3</h4>
-            <ol>${desgloseArbol}</ol>
-            ${camino ? `<div class="camino-arbol"><strong>Rama recorrida:</strong><br>${camino}</div>` : ''}
-          </div>
-          ${htmlDifuso}
         </div>
       </details>
 
@@ -999,21 +898,18 @@
     }
   }
 
-  function guardarEnHistorial(resultado, sintomas, mediciones, fecha, metodo = 'lista') {
-    const top = resultado.resultados[0];
-    if (!top) return;
+  function guardarEnHistorial(resultado, sintomas, fecha, metodo = 'lista') {
+    if (!resultado || !resultado.causa) return;
 
     const entrada = {
       id: uid(),
       fecha,
       sintomas,
-      mediciones,
       metodo,
       principal: {
-        causa: top.causa,
-        puntaje: top.puntaje,
-        gravedad: top.gravedad,
-        enTop: top.enTop
+        causa: resultado.causa,
+        confianza: Math.round(resultado.confianza),
+        gravedad: resultado.gravedad
       }
     };
 
@@ -1037,8 +933,9 @@
     }
 
     contenedor.innerHTML = estado.historial.map((entrada) => {
-      const principal = entrada.principal || { causa: 'Diagnóstico', puntaje: 0, gravedad: 'media', enTop: 0 };
+      const principal = entrada.principal || { causa: 'Diagnóstico', confianza: 0, gravedad: 'media' };
       const gravedad = ETIQUETAS_GRAVEDAD[principal.gravedad] || 'Media';
+      const confianza = Math.round(principal.confianza || 0);
       const metodo = entrada.metodo === 'guiado'
         ? `<span class="historial-metodo" title="Generado con el cuestionario guiado">${ICONOS.arbol} Guiado</span>`
         : '';
@@ -1049,14 +946,14 @@
               <div class="historial-fecha">${ICONOS.reloj} ${escapar(formatearFecha(entrada.fecha))}</div>
               <div class="historial-causa">${escapar(principal.causa)}</div>
             </div>
-            <div class="mini-anillo" style="--p:${principal.puntaje}" aria-label="${principal.puntaje} % de confianza">${principal.puntaje}%</div>
+            <div class="mini-anillo" style="--p:${confianza}" aria-label="${confianza} % de confianza">${confianza}%</div>
           </div>
           <div class="historial-meta">
             ${metodo}
             <span class="insignia gravedad-${principal.gravedad}" style="font-size:.58rem">${escapar(gravedad)}</span>
             <span>${entrada.sintomas.length} síntoma${entrada.sintomas.length === 1 ? '' : 's'}</span>
             <span>·</span>
-            <span>${principal.enTop || 0}/3 modelos</span>
+            <span>árbol ID3</span>
           </div>
           <div class="historial-acciones">
             <button type="button" class="btn btn-secundario" data-ver="${entrada.id}">Ver detalle</button>
@@ -1068,7 +965,7 @@
 
   function verHistorial(id) {
     if (!estado.listo) {
-      mostrarToast('Los modelos todavía se están entrenando. Espera un momento.', 'error');
+      mostrarToast('El árbol todavía se está entrenando. Espera un momento.', 'error');
       return;
     }
 
@@ -1082,15 +979,10 @@
     }
 
     try {
-      const resultado = Ensamble.analizar({
-        sintomas,
-        mediciones: entrada.mediciones || {},
-        modelos: estado.modelos
-      });
+      const resultado = analizarConArbol(sintomas);
       estado.resultado = resultado;
       renderizarResultado(resultado, {
         sintomas,
-        mediciones: entrada.mediciones || {},
         fecha: entrada.fecha,
         desdeHistorial: true,
         metodo: entrada.metodo || 'lista'
@@ -1128,20 +1020,20 @@
     if (!estado.listo) {
       contenedor.innerHTML = `
         <div class="estado-vacio">
-          <span class="vacio-icono">🧠</span>
-          <h3>Entrenando los modelos…</h3>
-          <p>Se están generando los casos sintéticos y calculando las métricas.</p>
+          <span class="vacio-icono">🌳</span>
+          <h3>Entrenando el árbol…</h3>
+          <p>Se están generando los casos sintéticos y calculando la ganancia de información.</p>
         </div>`;
       return;
     }
 
-    const { dataset, metricasNB, metricasArbol, arbol } = estado.modelos;
+    const { dataset, arbol, metricasArbol } = estado.modelos;
 
     const tarjetasMetricas = [
       { etiqueta: 'Casos generados', valor: dataset.filas.length, detalle: 'dataset sintético' },
       { etiqueta: 'Entrenamiento', valor: dataset.entrenamiento.length, detalle: '80 % de los casos' },
       { etiqueta: 'Prueba', valor: dataset.prueba.length, detalle: '20 % reservado' },
-      { etiqueta: 'Reglas expertas', valor: REGLAS.length, detalle: `${SINTOMAS.length} síntomas` }
+      { etiqueta: 'Hojas', valor: arbol.hojas, detalle: `${arbol.nodos} nodos internos` }
     ].map((m) => `
       <div class="tarjeta-metrica">
         <span>${escapar(m.etiqueta)}</span>
@@ -1149,7 +1041,7 @@
         <small>${escapar(m.detalle)}</small>
       </div>`).join('');
 
-    const filasClase = metricasNB.porClase.slice(0, 8).map((clase) => `
+    const filasClase = metricasArbol.porClase.slice(0, 10).map((clase) => `
       <tr>
         <td>${escapar(clase.causa.length > 44 ? `${clase.causa.slice(0, 44)}…` : clase.causa)}</td>
         <td class="num">${(clase.precision * 100).toFixed(0)} %</td>
@@ -1158,157 +1050,84 @@
         <td class="num">${clase.soporte}</td>
       </tr>`).join('');
 
-    const filasReglas = REGLAS.slice()
-      .sort((a, b) => b.base - a.base)
-      .slice(0, 6)
-      .map((regla) => `
-        <tr>
-          <td>${escapar(regla.causa)}</td>
-          <td>${escapar(regla.componente)}</td>
-          <td class="num">${regla.base} %</td>
-          <td class="num">${Object.keys(regla.sintomas).length}</td>
-        </tr>`).join('');
-
     const vistaArbol = ArbolDeDecision.vista(arbol.raiz, 3);
     const svgArbol = dibujarArbol(vistaArbol);
-
-    const graficosDifusos = ['tempCPU', 'tempGPU', 'usoDisco', 'usoRAM']
-      .map((clave) => dibujarGraficoDifuso(clave))
-      .join('');
-
-    const comparativa = `
-      <div class="lista-metricas" style="margin-bottom:14px">
-        <div class="metrica-fila">
-          <span>Naive Bayes</span>
-          ${barra(metricasNB.accuracy, 'verde')}
-          <strong>${metricasNB.accuracy.toFixed(1)} %</strong>
-        </div>
-        <div class="metrica-fila">
-          <span>Árbol de decisión</span>
-          ${barra(metricasArbol.accuracy, 'amarilla')}
-          <strong>${metricasArbol.accuracy.toFixed(1)} %</strong>
-        </div>
-      </div>
-      <div class="tabla-envoltura">
-        <table class="tabla">
-          <thead>
-            <tr><th>Modelo</th><th>Accuracy</th><th>Macro-F1</th><th>Top-3</th></tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>Naive Bayes</td>
-              <td class="num">${metricasNB.accuracy.toFixed(1)} %</td>
-              <td class="num">${metricasNB.macroF1.toFixed(1)} %</td>
-              <td class="num">${metricasNB.top3.toFixed(1)} %</td>
-            </tr>
-            <tr>
-              <td>Árbol de decisión</td>
-              <td class="num">${metricasArbol.accuracy.toFixed(1)} %</td>
-              <td class="num">${metricasArbol.macroF1.toFixed(1)} %</td>
-              <td class="num">${metricasArbol.top3.toFixed(1)} %</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>`;
 
     contenedor.innerHTML = `
       <div class="grid-metricas">${tarjetasMetricas}</div>
 
       <div class="grid-modelos">
         <article class="tarjeta-modelo">
-          <h2><span class="icono">${ICONOS.cerebro}</span> Naive Bayes</h2>
+          <h2><span class="icono">${ICONOS.arbol}</span> El clasificador</h2>
           <p>
-            Probabilidad de cada causa dado el conjunto de síntomas. Usa suavizado de Laplace
-            y log-probabilidades para evitar ceros y desbordamientos.
+            El árbol se construye con el algoritmo ID3: en cada nodo elige el síntoma con
+            mayor ganancia de información y divide los casos en dos ramas (sí / no). La
+            pre-poda limita la profundidad a ${arbol.maxProfundidad} niveles y exige al menos
+            ${arbol.minMuestras} casos por nodo.
           </p>
           <div class="lista-metricas">
             <div class="metrica-fila">
-              <span>Accuracy</span>${barra(metricasNB.accuracy, 'verde')}<strong>${metricasNB.accuracy.toFixed(1)} %</strong>
+              <span>Accuracy</span>${barra(metricasArbol.accuracy)}<strong>${metricasArbol.accuracy.toFixed(1)} %</strong>
             </div>
             <div class="metrica-fila">
-              <span>Macro-F1</span>${barra(metricasNB.macroF1, 'verde')}<strong>${metricasNB.macroF1.toFixed(1)} %</strong>
+              <span>Macro-F1</span>${barra(metricasArbol.macroF1)}<strong>${metricasArbol.macroF1.toFixed(1)} %</strong>
             </div>
             <div class="metrica-fila">
-              <span>Top-3</span>${barra(metricasNB.top3, 'verde')}<strong>${metricasNB.top3.toFixed(1)} %</strong>
+              <span>Top-3</span>${barra(metricasArbol.top3)}<strong>${metricasArbol.top3.toFixed(1)} %</strong>
             </div>
           </div>
-          <h3 style="font-size:.72rem;text-transform:uppercase;letter-spacing:.07em;color:var(--texto-3);margin:16px 0 8px">Mejores clases</h3>
-          <div class="tabla-envoltura">
-            <table class="tabla">
-              <thead><tr><th>Causa</th><th>Prec.</th><th>Recall</th><th>F1</th><th>Casos</th></tr></thead>
-              <tbody>${filasClase}</tbody>
-            </table>
-          </div>
+          <p class="texto-suave" style="margin-top:12px;font-size:.78rem">
+            Evaluado sobre ${metricasArbol.total} casos que no se usaron para entrenar.
+            Profundidad real: ${arbol.profundidad} · ${arbol.nodos} nodos internos · ${arbol.hojas} hojas.
+          </p>
         </article>
 
         <article class="tarjeta-modelo">
-          <h2><span class="icono">${ICONOS.reglas}</span> Motor de reglas</h2>
+          <h2><span class="icono">${ICONOS.cerebro}</span> Cómo se lee una hoja</h2>
           <p>
-            El conocimiento del especialista, escrito como reglas <code>SI … ENTONCES</code>.
-            La confianza se calcula por cobertura del antecedente y se reduce si no hay
-            ningún síntoma clave.
+            Cada hoja guarda la proporción de casos de entrenamiento de cada causa. El
+            resultado muestra la causa mayoritaria y el porcentaje que representa dentro
+            de la hoja, junto con el número de casos que llegaron a ella.
           </p>
-          <div class="tabla-envoltura">
-            <table class="tabla">
-              <thead><tr><th>Causa</th><th>Componente</th><th>Base</th><th>Síntomas</th></tr></thead>
-              <tbody>${filasReglas}</tbody>
-            </table>
-          </div>
-          <p style="margin-top:12px;font-size:.72rem;color:var(--texto-3)">
-            ${REGLAS.length} reglas cubren ${new Set(REGLAS.map((r) => r.componente)).size} componentes distintos.
-          </p>
+          <ol class="lista-pasos">
+            <li>Se recorre el árbol con los síntomas marcados como preguntas de sí o no.</li>
+            <li>Se llega a una hoja con un grupo de casos parecidos.</li>
+            <li>La causa más frecuente en esa hoja es el diagnóstico.</li>
+            <li>El porcentaje de esa causa dentro de la hoja es la confianza.</li>
+          </ol>
         </article>
       </div>
 
       <article class="tarjeta-modelo">
-        <h2><span class="icono">${ICONOS.arbol}</span> Árbol de decisión (ID3)</h2>
+        <h2><span class="icono">${ICONOS.arbol}</span> Estructura del árbol</h2>
         <p>
-          El árbol aprende preguntas jerárquicas con ganancia de información. Esta es una
-          vista parcial de 3 niveles; las ramas más profundas se muestran como nodos
-          colapsados. Profundidad real: ${arbol.profundidad} · ${arbol.hojas} hojas · ${arbol.nodos} nodos internos.
+          Vista parcial de 3 niveles; las ramas más profundas aparecen como nodos
+          colapsados. Cada nodo muestra el síntoma que se pregunta y cada hoja, la causa
+          mayoritaria.
         </p>
         <div class="contenedor-arbol">${svgArbol}</div>
-        <div class="lista-metricas" style="margin-top:14px">
-          <div class="metrica-fila">
-            <span>Accuracy del árbol</span>${barra(metricasArbol.accuracy, 'amarilla')}<strong>${metricasArbol.accuracy.toFixed(1)} %</strong>
-          </div>
-          <div class="metrica-fila">
-            <span>Macro-F1</span>${barra(metricasArbol.macroF1, 'amarilla')}<strong>${metricasArbol.macroF1.toFixed(1)} %</strong>
-          </div>
-          <div class="metrica-fila">
-            <span>Top-3</span>${barra(metricasArbol.top3, 'amarilla')}<strong>${metricasArbol.top3.toFixed(1)} %</strong>
-          </div>
+      </article>
+
+      <article class="tarjeta-modelo">
+        <h2><span class="icono">${ICONOS.chispa}</span> Rendimiento por causa</h2>
+        <p>
+          Precisión, exhaustividad y F1 de las diez causas con mejor desempeño en el
+          conjunto de prueba (${metricasArbol.total} casos).
+        </p>
+        <div class="tabla-envoltura">
+          <table class="tabla">
+            <thead><tr><th>Causa</th><th>Prec.</th><th>Recall</th><th>F1</th><th>Casos</th></tr></thead>
+            <tbody>${filasClase}</tbody>
+          </table>
         </div>
       </article>
 
-      <article class="tarjeta-modelo">
-        <h2><span class="icono">${ICONOS.difuso}</span> Lógica difusa</h2>
-        <p>
-          Funciones de membresía para las mediciones. Cada valor se convierte en grados de
-          pertenencia a conjuntos como <em>fría</em>, <em>alta</em> o <em>saturado</em>, y activa
-          reglas que refuerzan las causas relacionadas.
-        </p>
-        <div class="grid-difuso">${graficosDifusos}</div>
-      </article>
-
-      <article class="tarjeta-modelo">
-        <h2><span class="icono">${ICONOS.chispa}</span> Comparativa del ensamble</h2>
-        <p>
-          Naive Bayes y el árbol se evalúan sobre el mismo 20 % de prueba. El motor de reglas
-          no se entrena: su calidad depende de la base de conocimiento.
-        </p>
-        ${comparativa}
-        <p style="margin-top:12px;font-size:.72rem;color:var(--texto-3)">
-          Pesos finales: reglas 50 %, Naive Bayes 30 %, árbol 20 %, más un ajuste difuso de hasta 12 puntos.
-        </p>
-      </article>
-
       <div class="nota-modelos">
-        <strong>Nota metodológica:</strong> el dataset es sintético y se genera a partir de las
-        reglas con semilla fija (${dataset.semilla}), ruido controlado y división estratificada
-        80/20. Sirve para demostrar la arquitectura y comparar modelos, pero no sustituye un
-        dataset de fallas reales. En un despliegue real habría que recolectar casos, validar
-        con técnicos y monitorear el sesgo.
+        <strong>Nota metodológica:</strong> el dataset es sintético y se genera a partir de
+        las causas y sus síntomas con semilla fija (${dataset.semilla}), ruido controlado y
+        división estratificada 80/20. Sirve para demostrar el funcionamiento del árbol, pero
+        no sustituye un dataset de fallas reales. En un despliegue real habría que recolectar
+        casos, validar con técnicos y monitorear el sesgo.
       </div>
     `;
   }
@@ -1368,8 +1187,8 @@
       const medioY = (y1 + y2) / 2;
       return `
         <path d="M ${x1} ${y1} C ${x1} ${y1 + 42}, ${x2} ${y2 - 42}, ${x2} ${y2}"
-          fill="none" stroke="rgba(148,184,230,.28)" stroke-width="1.3"></path>
-        <text x="${medioX + 4}" y="${medioY}" fill="#7089a8" font-size="8.5" font-family="Segoe UI, sans-serif">${etiqueta}</text>
+          fill="none" stroke="rgba(24,24,27,.22)" stroke-width="1.3"></path>
+        <text x="${medioX + 4}" y="${medioY}" fill="#71717a" font-size="8.5" font-family="Segoe UI, sans-serif">${etiqueta}</text>
       `;
     }).join('');
 
@@ -1378,8 +1197,8 @@
       const y = margen + nodo._y * pasoY;
       const esHoja = nodo.tipo === 'hoja';
       const colapsado = Boolean(nodo.colapsado);
-      const relleno = esHoja ? 'rgba(52,211,153,.07)' : colapsado ? 'rgba(251,191,36,.06)' : '#0d1b30';
-      const borde = esHoja ? 'rgba(52,211,153,.35)' : colapsado ? 'rgba(251,191,36,.3)' : 'rgba(34,211,238,.4)';
+      const relleno = esHoja ? '#f4f4f5' : colapsado ? 'rgba(180,83,9,.07)' : '#ffffff';
+      const borde = esHoja ? 'rgba(24,24,27,.3)' : colapsado ? 'rgba(180,83,9,.3)' : 'rgba(24,24,27,.25)';
       const sintoma = nodo.feature ? SINTOMAS_POR_ID[nodo.feature] : null;
       const titulo = esHoja
         ? nodo.clase
@@ -1397,10 +1216,10 @@
           <title>${escapar(titulo)}</title>
           <rect x="${x}" y="${y}" width="${anchoNodo}" height="${altoNodo}" rx="10"
             fill="${relleno}" stroke="${borde}" stroke-width="1.2"></rect>
-          <text x="${x + 10}" y="${y + 25}" fill="#dbeafe" font-size="9.5" font-family="Segoe UI, sans-serif">
+          <text x="${x + 10}" y="${y + 25}" fill="#18181b" font-size="9.5" font-family="Segoe UI, sans-serif">
             ${escapar(truncar(titulo, 31))}
           </text>
-          <text x="${x + 10}" y="${y + 43}" fill="#7089a8" font-size="8" font-family="Segoe UI, sans-serif">
+          <text x="${x + 10}" y="${y + 43}" fill="#71717a" font-size="8" font-family="Segoe UI, sans-serif">
             ${escapar(subtitulo)}
           </text>
         </g>`;
@@ -1412,53 +1231,6 @@
     </svg>`;
   }
 
-  function dibujarGraficoDifuso(clave) {
-    const variable = LogicaDifusa.VARIABLES[clave];
-    if (!variable) return '';
-
-    const ancho = 320;
-    const alto = 142;
-    const margenX = 26;
-    const margenY = 18;
-    const colores = ['#22d3ee', '#818cf8', '#fbbf24', '#fb7185'];
-
-    const x = (valor) => margenX + (valor / 100) * (ancho - margenX * 2);
-    const y = (grado) => alto - margenY - grado * (alto - margenY * 2);
-
-    const lineasGuia = [0, 25, 50, 75, 100].map((valor) => `
-      <line x1="${x(valor)}" y1="${margenY}" x2="${x(valor)}" y2="${alto - margenY}"
-        stroke="rgba(148,184,230,.09)" stroke-width="1"></line>
-      <text x="${x(valor)}" y="${alto - 4}" fill="#7089a8" font-size="7" text-anchor="middle" font-family="Segoe UI, sans-serif">${valor}</text>
-    `).join('');
-
-    const curvas = LogicaDifusa.curvas(clave).map((curva, indice) => {
-      const puntos = curva.puntos.map(([vx, vy]) => `${x(vx).toFixed(1)},${y(vy).toFixed(1)}`).join(' ');
-      return `<polyline points="${puntos}" fill="none" stroke="${colores[indice % colores.length]}" stroke-width="1.7" stroke-linejoin="round"></polyline>`;
-    }).join('');
-
-    const valorActual = estado.mediciones[clave];
-    const lineaActual = valorActual !== null && valorActual !== undefined
-      ? `<line x1="${x(valorActual)}" y1="${margenY}" x2="${x(valorActual)}" y2="${alto - margenY}"
-          stroke="#e9f1fc" stroke-width="1" stroke-dasharray="3 3" opacity=".55"></line>
-         <text x="${x(valorActual) + 3}" y="${margenY + 9}" fill="#e9f1fc" font-size="7.5" font-family="Segoe UI, sans-serif">${valorActual}${variable.unidad}</text>`
-      : '';
-
-    const leyenda = LogicaDifusa.curvas(clave)
-      .map((curva, indice) => `<span><i style="background:${colores[indice % colores.length]}"></i>${escapar(curva.etiqueta)}</span>`)
-      .join('');
-
-    return `
-      <div class="grafico-difuso">
-        <h4>${escapar(variable.nombre)} (${escapar(variable.unidad)})</h4>
-        <svg viewBox="0 0 ${ancho} ${alto}" role="img" aria-label="Funciones de membresía de ${escapar(variable.nombre)}">
-          ${lineasGuia}
-          ${curvas}
-          ${lineaActual}
-        </svg>
-        <div class="leyenda-difusa">${leyenda}</div>
-      </div>`;
-  }
-
   /* ------------------------------ IMPRESIÓN ------------------------------ */
   function imprimir() {
     if (!estado.ultimoAnalisis) {
@@ -1466,59 +1238,57 @@
       return;
     }
 
-    const { resultado, sintomas, mediciones, fecha, metodo } = estado.ultimoAnalisis;
-    const top = resultado.resultados[0];
-    if (!top) return;
+    const { resultado, sintomas, fecha, metodo } = estado.ultimoAnalisis;
+    if (!resultado || !resultado.causa) return;
 
     const metodoTexto = metodo === 'guiado'
       ? 'Cuestionario guiado (árbol de decisión)'
       : 'Lista de síntomas';
 
-    const regla = top.regla;
+    const regla = resultado.regla;
+    const hoja = resultado.hoja || { muestras: 0, profundidad: 0 };
+    const confianza = Math.round(resultado.confianza);
+
     const sintomasTexto = sintomas
       .map((id) => SINTOMAS_POR_ID[id]?.texto)
       .filter(Boolean);
-
-    const medicionesTexto = Object.entries(mediciones || {}).map(([clave, valor]) => {
-      const variable = LogicaDifusa.VARIABLES[clave];
-      return variable
-        ? `${variable.nombre}: ${valor} ${variable.unidad}`
-        : `${clave}: ${valor}`;
-    });
-
-    const otras = resultado.resultados.slice(1, 4);
 
     const htmlSintomas = sintomasTexto.length
       ? sintomasTexto.map((texto) => `<span class="informe-chip">${escapar(texto)}</span>`).join('')
       : '<span class="informe-chip">Sin síntomas registrados</span>';
 
-    const htmlPasos = (regla ? regla.soluciones : [
+    const htmlPasos = (regla && Array.isArray(regla.soluciones) ? regla.soluciones : [
       'Respalda la información importante.',
       'Confirma la hipótesis con pruebas de hardware.',
       'Consulta con un técnico si el problema persiste.'
     ]).map((paso) => `<li>${escapar(paso)}</li>`).join('');
 
-    const htmlOtras = otras.length
-      ? otras.map((otra) => `
-          <tr>
-            <td>${escapar(otra.causa)}</td>
-            <td class="num">${otra.puntaje} %</td>
-            <td class="num">${escapar(ETIQUETAS_GRAVEDAD[otra.gravedad] || 'Media')}</td>
-          </tr>`).join('')
-      : '<tr><td colspan="3">Sin otras hipótesis relevantes.</td></tr>';
+    const alternativas = resultado.alternativas || [];
+    const htmlOtras = alternativas.length
+      ? alternativas.map((otra) => {
+          const reglaOtra = REGLAS_POR_CAUSA[otra.causa];
+          const gravedadOtra = reglaOtra ? ETIQUETAS_GRAVEDAD[reglaOtra.gravedad] : 'Media';
+          return `
+            <tr>
+              <td>${escapar(otra.causa)}</td>
+              <td class="num">${Math.round(otra.probabilidad)} %</td>
+              <td class="num">${escapar(gravedadOtra)}</td>
+            </tr>`;
+        }).join('')
+      : '<tr><td colspan="3">Sin otras hipótesis en la hoja.</td></tr>';
 
-    const desglose = [
-      ['Motor de reglas', `${Math.round(top.aportes.reglas)} %`],
-      ['Naive Bayes', `${Math.round(top.aportes.bayes)} %`],
-      ['Árbol de decisión', `${Math.round(top.aportes.arbol)} %`]
-    ];
-    if (resultado.difuso.activo) {
-      desglose.push(['Ajuste difuso', `${Math.round(top.aportes.difuso)} %`]);
-    }
+    const htmlCamino = resultado.camino.length
+      ? resultado.camino.map((paso, indice) => {
+          const sintoma = SINTOMAS_POR_ID[paso.feature];
+          return `<li>${indice + 1}. ${escapar(sintoma ? sintoma.texto : paso.feature)} → <strong>${paso.respuesta ? 'Sí' : 'No'}</strong></li>`;
+        }).join('')
+      : '<li>El árbol llegó a una hoja sin hacer preguntas.</li>';
 
-    const htmlDesglose = desglose
-      .map(([nombre, valor]) => `<tr><th>${escapar(nombre)}</th><td class="num">${escapar(valor)}</td></tr>`)
-      .join('');
+    const htmlDistribucion = (resultado.distribucion || []).map((item) => `
+      <tr${item.causa === resultado.causa ? ' class="fila-principal"' : ''}>
+        <td>${escapar(item.causa)}</td>
+        <td class="num">${Math.round(item.probabilidad)} %</td>
+      </tr>`).join('');
 
     $('#zona-impresion').innerHTML = `
       <div class="informe">
@@ -1527,7 +1297,7 @@
             <div class="informe-logo">PC</div>
             <div>
               <strong>DiagnostiPC</strong>
-              <small>Sistema híbrido de diagnóstico · Proyecto académico</small>
+              <small>Clasificador ID3 · Proyecto académico</small>
             </div>
           </div>
           <div class="informe-meta">
@@ -1536,19 +1306,19 @@
           </div>
         </div>
 
-        <h1>${escapar(top.causa)}</h1>
+        <h1>${escapar(resultado.causa)}</h1>
         <p class="informe-subtitulo">
-          Componente o área afectada: ${escapar(top.componente)} ·
-          Gravedad estimada: ${escapar(ETIQUETAS_GRAVEDAD[top.gravedad] || 'Media')} ·
+          Componente o área afectada: ${escapar(resultado.componente)} ·
+          Gravedad estimada: ${escapar(ETIQUETAS_GRAVEDAD[resultado.gravedad] || 'Media')} ·
           ${sintomasTexto.length} síntoma${sintomasTexto.length === 1 ? '' : 's'} analizado${sintomasTexto.length === 1 ? '' : 's'} ·
           Origen: ${escapar(metodoTexto)}
         </p>
 
         <div class="informe-resumen">
-          <div class="informe-porcentaje">${top.puntaje}%</div>
+          <div class="informe-porcentaje">${confianza}%</div>
           <div class="informe-resumen-texto">
-            <span class="etiqueta">Índice de confianza del ensamble</span>
-            <h2>${escapar(top.causa)}</h2>
+            <span class="etiqueta">Confianza en la hoja del árbol</span>
+            <h2>${escapar(resultado.causa)}</h2>
             <p>${escapar(resultado.resumen)}</p>
           </div>
         </div>
@@ -1562,16 +1332,16 @@
             <h3>Datos del análisis</h3>
             <table class="informe-tabla">
               <tr><th>Origen</th><td>${escapar(metodoTexto)}</td></tr>
-              <tr><th>Modelos</th><td>Reglas + Bayes + Árbol + Difuso</td></tr>
-              <tr><th>Consenso</th><td>${top.enTop} de 3 modelos</td></tr>
-              <tr><th>Mediciones</th><td>${medicionesTexto.length ? escapar(medicionesTexto.join(' · ')) : 'Sin mediciones opcionales'}</td></tr>
+              <tr><th>Clasificador</th><td>Árbol de decisión ID3</td></tr>
+              <tr><th>Hoja</th><td>${hoja.muestras} casos de entrenamiento</td></tr>
+              <tr><th>Profundidad</th><td>Nivel ${hoja.profundidad}</td></tr>
             </table>
           </div>
         </div>
 
         <div class="informe-seccion evitar-corte">
           <h3>Explicación</h3>
-          <p>${escapar(regla ? regla.explicacion : 'La hipótesis surge del consenso entre los modelos probabilísticos y el árbol de decisión.')}</p>
+          <p>${escapar(regla ? regla.explicacion : 'La causa corresponde a la clase mayoritaria de la hoja alcanzada por el árbol.')}</p>
         </div>
 
         <div class="informe-seccion evitar-corte">
@@ -1585,7 +1355,7 @@
         </div>
 
         <div class="informe-seccion evitar-corte">
-          <h3>Otras posibles causas</h3>
+          <h3>Otras causas en la misma hoja</h3>
           <table class="informe-tabla">
             <thead><tr><th>Causa</th><th class="num">Confianza</th><th>Gravedad</th></tr></thead>
             <tbody>${htmlOtras}</tbody>
@@ -1593,8 +1363,16 @@
         </div>
 
         <div class="informe-seccion evitar-corte">
-          <h3>Desglose por modelo</h3>
-          <table class="informe-tabla">${htmlDesglose}</table>
+          <h3>Recorrido del árbol</h3>
+          <ol class="informe-lista informe-camino">${htmlCamino}</ol>
+        </div>
+
+        <div class="informe-seccion evitar-corte">
+          <h3>Distribución de la hoja</h3>
+          <table class="informe-tabla">
+            <thead><tr><th>Causa</th><th class="num">%</th></tr></thead>
+            <tbody>${htmlDistribucion}</tbody>
+          </table>
         </div>
 
         <div class="informe-aviso">
@@ -1609,7 +1387,7 @@
         </div>
 
         <div class="informe-pie">
-          <span>DiagnostiPC · Reglas + Naive Bayes + Árbol ID3 + Lógica difusa</span>
+          <span>DiagnostiPC · Árbol de decisión ID3</span>
           <span>Documento generado localmente</span>
         </div>
       </div>
@@ -1712,24 +1490,6 @@
       mostrarToast('Selección limpiada.');
     });
 
-    // Mediciones
-    $$('input[data-medicion]').forEach((checkbox) => {
-      checkbox.addEventListener('change', () => {
-        actualizarMedicionUI(checkbox.dataset.medicion);
-      });
-    });
-
-    $$('input[data-rango]').forEach((rango) => {
-      rango.addEventListener('input', () => {
-        actualizarMedicionUI(rango.dataset.rango);
-      });
-    });
-
-    $('#btn-limpiar-mediciones').addEventListener('click', () => {
-      limpiarMediciones();
-      mostrarToast('Mediciones eliminadas.');
-    });
-
     // Analizar
     $('#btn-analizar').addEventListener('click', analizar);
     $('#btn-analizar-movil').addEventListener('click', analizar);
@@ -1754,7 +1514,6 @@
 
       if (boton.dataset.accion === 'nuevo') {
         limpiarSeleccion();
-        limpiarMediciones();
         reiniciarGuiado();
         cambiarVista('inicio');
       }

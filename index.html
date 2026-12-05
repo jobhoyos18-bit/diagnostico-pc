@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="DiagnostiPC: sistema híbrido de diagnóstico de problemas de computadora con reglas, Naive Bayes, árbol de decisión y lógica difusa.">
-  <title>DiagnostiPC — Diagnóstico de computadoras</title>
+  <meta name="description" content="DiagnostiPC: diagnóstico de problemas de computadora mediante un árbol de decisión ID3 entrenado con casos sintéticos.">
+  <title>DiagnostiPC — Diagnóstico con árbol de decisión ID3</title>
   <link rel="stylesheet" href="css/estilos.css">
   <link rel="stylesheet" href="css/impresion.css" media="print">
 </head>
@@ -23,20 +23,20 @@
       </span>
       <span class="marca-texto">
         <strong>Diagnosti<span>PC</span></strong>
-        <small>Sistema híbrido de diagnóstico</small>
+        <small>Diagnóstico con árbol ID3</small>
       </span>
     </a>
 
     <nav class="navegacion" aria-label="Navegación principal">
       <button type="button" class="nav-btn activo" data-vista="inicio">Diagnóstico</button>
       <button type="button" class="nav-btn" data-vista="historial">Historial</button>
-      <button type="button" class="nav-btn" data-vista="modelos">Modelos</button>
+      <button type="button" class="nav-btn" data-vista="modelos">Árbol ID3</button>
       <button type="button" class="nav-btn" data-vista="acerca">Acerca de</button>
     </nav>
 
-    <div class="estado-modelos" id="estado-modelos" title="Estado del entrenamiento de los modelos">
+    <div class="estado-modelos" id="estado-modelos" title="Estado del entrenamiento del árbol">
       <span class="punto"></span>
-      <span id="texto-estado-modelos">Entrenando modelos…</span>
+      <span id="texto-estado-modelos">Entrenando árbol…</span>
     </div>
   </header>
 
@@ -46,17 +46,16 @@
     <section id="vista-inicio" class="vista activa" aria-labelledby="titulo-inicio">
       <div class="hero">
         <div class="hero-contenido">
-          <span class="eyebrow"><span class="punto-cyan"></span> Proyecto académico de diagnóstico</span>
-          <h1 id="titulo-inicio">Diagnostica tu PC<br><span class="degradado">con cuatro métodos de análisis</span></h1>
+          <span class="eyebrow"><span class="punto-cyan"></span> Clasificador ID3</span>
+          <h1 id="titulo-inicio">Diagnostica tu PC<br><span class="degradado">con un árbol de decisión</span></h1>
           <p class="hero-texto">
-            Marca los síntomas que presenta la computadora. El sistema combina un
-            motor de reglas, Naive Bayes, un árbol de decisión y lógica difusa para
-            estimar qué componente falla y qué pasos seguir.
+            Marca los síntomas que presenta la computadora. El árbol ID3 recorre una
+            secuencia de preguntas de sí o no y estima qué componente falla y qué pasos seguir.
           </p>
           <div class="hero-stats">
             <div class="stat"><strong id="stat-sintomas">58</strong><span>síntomas</span></div>
-            <div class="stat"><strong id="stat-reglas">30</strong><span>reglas expertas</span></div>
-            <div class="stat"><strong>4</strong><span>métodos de análisis</span></div>
+            <div class="stat"><strong id="stat-reglas">30</strong><span>causas posibles</span></div>
+            <div class="stat"><strong id="stat-hojas">—</strong><span>hojas del árbol</span></div>
             <div class="stat"><strong>100 %</strong><span>offline</span></div>
           </div>
         </div>
@@ -78,9 +77,9 @@
             <span class="pulso p3"></span>
           </div>
           <div class="mini-barras">
-            <div class="mini-fila"><span>Motor de reglas</span><i><b style="width: 92%"></b></i></div>
-            <div class="mini-fila"><span>Naive Bayes</span><i><b style="width: 76%"></b></i></div>
-            <div class="mini-fila"><span>Árbol de decisión</span><i><b style="width: 64%"></b></i></div>
+            <div class="mini-fila"><span>Nodos internos</span><i><b style="width: 70%"></b></i></div>
+            <div class="mini-fila"><span>Hojas</span><i><b style="width: 84%"></b></i></div>
+            <div class="mini-fila"><span>Precisión en prueba</span><i><b style="width: 72%"></b></i></div>
           </div>
           <div class="mini-resultado">
             <div>
@@ -187,53 +186,6 @@
 
           <div class="separador"></div>
 
-          <details class="mediciones" id="mediciones">
-            <summary>
-              <span class="resumen-titulo">Mediciones opcionales</span>
-              <span class="insignia-suave">lógica difusa</span>
-              <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"></path></svg>
-            </summary>
-            <p class="ayuda">Si conoces estos valores, la capa difusa ajusta el resultado. Si no, déjalos desactivados.</p>
-
-            <div class="medicion" data-variable="tempCPU">
-              <label class="medicion-cabecera">
-                <input type="checkbox" data-medicion="tempCPU">
-                <span>Temperatura CPU</span>
-                <output data-valor="tempCPU">70 °C</output>
-              </label>
-              <input type="range" min="0" max="100" step="1" value="70" data-rango="tempCPU" aria-label="Temperatura del CPU en grados Celsius" disabled>
-            </div>
-
-            <div class="medicion" data-variable="tempGPU">
-              <label class="medicion-cabecera">
-                <input type="checkbox" data-medicion="tempGPU">
-                <span>Temperatura GPU</span>
-                <output data-valor="tempGPU">65 °C</output>
-              </label>
-              <input type="range" min="0" max="100" step="1" value="65" data-rango="tempGPU" aria-label="Temperatura de la GPU en grados Celsius" disabled>
-            </div>
-
-            <div class="medicion" data-variable="usoDisco">
-              <label class="medicion-cabecera">
-                <input type="checkbox" data-medicion="usoDisco">
-                <span>Uso del disco</span>
-                <output data-valor="usoDisco">80 %</output>
-              </label>
-              <input type="range" min="0" max="100" step="1" value="80" data-rango="usoDisco" aria-label="Porcentaje de uso del disco" disabled>
-            </div>
-
-            <div class="medicion" data-variable="usoRAM">
-              <label class="medicion-cabecera">
-                <input type="checkbox" data-medicion="usoRAM">
-                <span>Uso de la RAM</span>
-                <output data-valor="usoRAM">75 %</output>
-              </label>
-              <input type="range" min="0" max="100" step="1" value="75" data-rango="usoRAM" aria-label="Porcentaje de uso de la memoria RAM" disabled>
-            </div>
-
-            <button type="button" id="btn-limpiar-mediciones" class="btn-texto btn-limpiar-mediciones">Quitar mediciones</button>
-          </details>
-
           <button type="button" id="btn-analizar" class="btn btn-primario btn-grande" disabled>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"></path>
@@ -284,7 +236,7 @@
               </div>
               <div class="guiado-paso-item">
                 <span class="guiado-paso-numero">3</span>
-                <p>Al final, el ensamble calcula el diagnóstico completo.</p>
+                <p>Al final, el árbol de decisión entrega el diagnóstico completo.</p>
               </div>
             </div>
             <p id="guiado-aviso-seleccion" class="guiado-aviso oculto"></p>
@@ -334,7 +286,7 @@
             <div class="guiado-controles">
               <button type="button" id="btn-guiado-resumen-atras" class="btn-texto">← Corregir última respuesta</button>
             </div>
-            <p class="nota-pie">El resultado final combina reglas, Naive Bayes, árbol de decisión y lógica difusa.</p>
+            <p class="nota-pie">El resultado se obtiene recorriendo el árbol con tus respuestas.</p>
           </div>
         </div>
       </div>
@@ -373,9 +325,9 @@
     <section id="vista-modelos" class="vista" aria-labelledby="titulo-modelos">
       <div class="cabecera-vista">
         <div>
-          <span class="eyebrow">Laboratorio de modelos</span>
-          <h1 id="titulo-modelos">Modelos y métricas</h1>
-          <p>Así razona el sistema por dentro y qué tan bien funciona cada técnica.</p>
+          <span class="eyebrow">Clasificador ID3</span>
+          <h1 id="titulo-modelos">Árbol de decisión ID3</h1>
+          <p>Cómo aprende el árbol y qué tan bien clasifica las causas.</p>
         </div>
       </div>
       <div id="contenido-modelos"></div>
@@ -387,7 +339,7 @@
         <div>
           <span class="eyebrow">Documentación</span>
           <h1 id="titulo-acerca">Cómo funciona DiagnostiPC</h1>
-          <p>Un sistema híbrido que combina reglas expertas, Naive Bayes y árboles de decisión.</p>
+          <p>Un clasificador ID3 que aprende de casos sintéticos y explica cada decisión.</p>
         </div>
       </div>
 
@@ -397,55 +349,43 @@
           <p>
             Diagnosticar una computadora a partir de síntomas no es trivial: dos fallas
             distintas pueden producir el mismo síntoma y un mismo síntoma puede tener
-            varias causas. Por eso el sistema no usa una sola técnica, sino un
-            <strong>ensamble</strong> de cuatro enfoques que se complementan.
+            varias causas. Para mantener el resultado <strong>explicable</strong>, el sistema
+            usa un único modelo: un árbol de decisión entrenado con el algoritmo ID3.
           </p>
         </div>
 
-        <div class="grid-metodos">
-          <article class="tarjeta metodo">
-            <span class="metodo-numero">01</span>
-            <h3>Sistema experto</h3>
-            <p>Reglas <code>SI … ENTONCES</code> escritas por un especialista. Usa encadenamiento hacia adelante y factores de certeza para ponderar cada hipótesis.</p>
-            <span class="metodo-peso">50 % del ensamble</span>
-          </article>
-          <article class="tarjeta metodo">
-            <span class="metodo-numero">02</span>
-            <h3>Naive Bayes</h3>
-            <p>Clasificador probabilístico con suavizado de Laplace. Aprende qué síntomas son típicos de cada causa a partir de 1 800 casos sintéticos.</p>
-            <span class="metodo-peso">30 % del ensamble</span>
-          </article>
-          <article class="tarjeta metodo">
-            <span class="metodo-numero">03</span>
-            <h3>Árbol de decisión</h3>
-            <p>ID3 con ganancia de información. Genera preguntas jerárquicas y también se usa para el modo guiado de preguntas y respuestas.</p>
-            <span class="metodo-peso">20 % del ensamble</span>
-          </article>
-          <article class="tarjeta metodo">
-            <span class="metodo-numero">04</span>
-            <h3>Lógica difusa</h3>
-            <p>Convierte mediciones imprecisas (temperatura, uso de disco o RAM) en conjuntos lingüísticos y refuerza las causas relacionadas.</p>
-            <span class="metodo-peso">Ajuste de hasta +12 pts</span>
-          </article>
+        <div class="tarjeta">
+          <h2>Qué hace el algoritmo ID3</h2>
+          <p>
+            ID3 construye el árbol de arriba hacia abajo. En cada nodo elige el síntoma que
+            más reduce la incertidumbre, medido con la <strong>ganancia de información</strong>
+            sobre la entropía. Cada nodo es una pregunta de sí o no y cada hoja agrupa los
+            casos que comparten las mismas respuestas.
+          </p>
+          <p>
+            El mismo árbol alimenta la clasificación y el <strong>cuestionario guiado</strong>:
+            en cada paso se pregunta por el síntoma que más información aporta, así que unas
+            pocas respuestas suelen bastar para llegar a una hoja.
+          </p>
         </div>
 
         <div class="tarjeta">
-          <h2>El ensamble</h2>
-          <p>Cada modelo devuelve una lista de causas con un puntaje. El sistema normaliza y combina:</p>
-          <pre class="formula">puntaje = 0.50 × reglas + 0.30 × Bayes + 0.20 × árbol + ajuste difuso</pre>
+          <h2>Cómo se calcula la confianza</h2>
           <p>
-            El resultado final es un <strong>índice de confianza de 0 a 100</strong>, no una
-            probabilidad estadística. La app muestra el aporte de cada modelo para que
-            puedas auditar la decisión.
+            Cada hoja guarda la proporción de casos de entrenamiento de cada causa. La
+            confianza que ves en el resultado es el porcentaje de la causa ganadora dentro
+            de esa hoja, y siempre se muestra con el número de casos que llegaron a ella.
+            Una hoja con pocos casos produce una estimación menos estable.
           </p>
         </div>
 
         <div class="tarjeta">
           <h2>Dataset y evaluación</h2>
           <p>
-            Los 1 800 casos se generan a partir de las reglas con una semilla fija, se
-            agrega ruido controlado y se dividen 80 % entrenamiento / 20 % prueba. Naive
-            Bayes y el árbol se evalúan con <em>accuracy</em>, <em>macro-F1</em> y <em>top-3</em>.
+            Los 1 800 casos se generan a partir de las causas y sus síntomas con una semilla
+            fija, se agrega ruido controlado y se dividen 80 % entrenamiento / 20 % prueba.
+            El árbol usa pre-poda (profundidad máxima 16 y mínimo 8 muestras por nodo) y se
+            evalúa con <em>accuracy</em>, <em>macro-F1</em> y <em>top-3</em>.
           </p>
           <p class="aviso">
             <strong>Limitación honesta:</strong> un dataset sintético sirve para demostrar
@@ -472,8 +412,7 @@
           <h2>Tecnologías</h2>
           <div class="tecnologias">
             <span>HTML5</span><span>CSS3</span><span>JavaScript</span>
-            <span>Naive Bayes</span><span>ID3</span><span>Mamdani / Sugeno</span>
-            <span>localStorage</span><span>SVG</span>
+            <span>ID3</span><span>Entropía</span><span>localStorage</span><span>SVG</span>
           </div>
         </div>
       </div>
@@ -486,12 +425,8 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script src="js/datos.js"></script>
-  <script src="js/motor-reglas.js"></script>
   <script src="js/dataset.js"></script>
-  <script src="js/naive-bayes.js"></script>
   <script src="js/arbol-decision.js"></script>
-  <script src="js/logica-difusa.js"></script>
-  <script src="js/ensamble.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

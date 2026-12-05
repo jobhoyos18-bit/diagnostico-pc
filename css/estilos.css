@@ -4,26 +4,26 @@
 
 /* ------------------------------ TOKENS ------------------------------ */
 :root {
-  --fondo: #050a14;
-  --fondo-2: #07101f;
-  --superficie: rgba(13, 23, 41, 0.86);
-  --superficie-2: #0c1729;
-  --superficie-3: #101e34;
-  --borde: rgba(148, 184, 230, 0.13);
-  --borde-fuerte: rgba(148, 184, 230, 0.26);
-  --texto: #e9f1fc;
-  --texto-2: #a8bcd7;
-  --texto-3: #7089a8;
-  --cian: #22d3ee;
-  --cian-2: #06b6d4;
-  --indigo: #818cf8;
-  --verde: #34d399;
-  --amarillo: #fbbf24;
-  --naranja: #fb923c;
-  --rojo: #fb7185;
+  --fondo: #f4f4f5;
+  --fondo-2: #ffffff;
+  --superficie: #ffffff;
+  --superficie-2: #fafafa;
+  --superficie-3: #f1f1f3;
+  --borde: rgba(24, 24, 27, 0.13);
+  --borde-fuerte: rgba(24, 24, 27, 0.26);
+  --texto: #18181b;
+  --texto-2: #52525b;
+  --texto-3: #71717a;
+  --cian: #3f3f46;
+  --cian-2: #27272a;
+  --indigo: #52525b;
+  --verde: #3f3f46;
+  --amarillo: #b45309;
+  --naranja: #c2410c;
+  --rojo: #b91c1c;
   --radio: 18px;
   --radio-sm: 12px;
-  --sombra: 0 24px 70px rgba(0, 0, 0, 0.42);
+  --sombra: 0 24px 70px rgba(24, 24, 27, 0.10);
   --fuente: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
   --transicion: 180ms ease;
 }
@@ -46,9 +46,9 @@ body {
   color: var(--texto);
   background-color: var(--fondo);
   background-image:
-    radial-gradient(1100px 650px at 12% -12%, rgba(34, 211, 238, 0.10), transparent 62%),
-    radial-gradient(950px 600px at 102% -5%, rgba(129, 140, 248, 0.11), transparent 58%),
-    radial-gradient(900px 700px at 50% 115%, rgba(6, 182, 212, 0.06), transparent 60%);
+    radial-gradient(1100px 650px at 12% -12%, rgba(24, 24, 27, 0.10), transparent 62%),
+    radial-gradient(950px 600px at 102% -5%, rgba(24, 24, 27, 0.11), transparent 58%),
+    radial-gradient(900px 700px at 50% 115%, rgba(24, 24, 27, 0.06), transparent 60%);
   background-attachment: fixed;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
@@ -91,7 +91,7 @@ svg {
 }
 
 ::selection {
-  background: rgba(34, 211, 238, 0.3);
+  background: rgba(24, 24, 27, 0.3);
   color: #fff;
 }
 
@@ -104,18 +104,18 @@ svg {
 /* Barra de desplazamiento */
 * {
   scrollbar-width: thin;
-  scrollbar-color: rgba(112, 137, 168, 0.45) transparent;
+  scrollbar-color: rgba(24, 24, 27, 0.45) transparent;
 }
 *::-webkit-scrollbar {
   width: 9px;
   height: 9px;
 }
 *::-webkit-scrollbar-thumb {
-  background: rgba(112, 137, 168, 0.35);
+  background: rgba(24, 24, 27, 0.35);
   border-radius: 99px;
 }
 *::-webkit-scrollbar-thumb:hover {
-  background: rgba(112, 137, 168, 0.55);
+  background: rgba(24, 24, 27, 0.55);
 }
 
 .oculto {
@@ -132,8 +132,8 @@ svg {
   pointer-events: none;
   z-index: -1;
   background-image:
-    linear-gradient(rgba(148, 184, 230, 0.025) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(148, 184, 230, 0.025) 1px, transparent 1px);
+    linear-gradient(rgba(24, 24, 27, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(24, 24, 27, 0.025) 1px, transparent 1px);
   background-size: 64px 64px;
   mask-image: radial-gradient(circle at 50% 0%, #000 0%, transparent 72%);
   -webkit-mask-image: radial-gradient(circle at 50% 0%, #000 0%, transparent 72%);
@@ -148,7 +148,7 @@ svg {
   align-items: center;
   gap: 24px;
   padding: 14px clamp(16px, 4vw, 40px);
-  background: rgba(5, 10, 20, 0.78);
+  background: rgba(255, 255, 255, 0.86);
   border-bottom: 1px solid var(--borde);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
@@ -169,9 +169,9 @@ svg {
   width: 42px;
   height: 42px;
   border-radius: 13px;
-  color: #06131c;
-  background: linear-gradient(135deg, var(--cian), #67e8f9 45%, var(--indigo));
-  box-shadow: 0 0 24px rgba(34, 211, 238, 0.28);
+  color: #ffffff;
+  background: linear-gradient(135deg, var(--cian), #3f3f46 45%, var(--indigo));
+  box-shadow: 0 0 24px rgba(24, 24, 27, 0.28);
 }
 
 .marca-icono svg {
@@ -209,7 +209,7 @@ svg {
   padding: 4px;
   border: 1px solid var(--borde);
   border-radius: 999px;
-  background: rgba(9, 17, 31, 0.6);
+  background: rgba(255, 255, 255, 0.86);
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -232,13 +232,13 @@ svg {
 
 .nav-btn:hover {
   color: var(--texto);
-  background: rgba(148, 184, 230, 0.08);
+  background: rgba(24, 24, 27, 0.08);
 }
 
 .nav-btn.activo {
-  color: #04121a;
-  background: linear-gradient(135deg, var(--cian), #67e8f9);
-  box-shadow: 0 4px 18px rgba(34, 211, 238, 0.22);
+  color: #ffffff;
+  background: linear-gradient(135deg, var(--cian), #3f3f46);
+  box-shadow: 0 4px 18px rgba(24, 24, 27, 0.22);
 }
 
 .estado-modelos {
@@ -252,7 +252,7 @@ svg {
   padding: 7px 12px;
   border: 1px solid var(--borde);
   border-radius: 999px;
-  background: rgba(9, 17, 31, 0.6);
+  background: rgba(255, 255, 255, 0.86);
 }
 
 .estado-modelos .punto {
@@ -260,14 +260,14 @@ svg {
   height: 8px;
   border-radius: 50%;
   background: var(--amarillo);
-  box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.4);
+  box-shadow: 0 0 0 0 rgba(180, 83, 9, 0.4);
   animation: pulso 1.8s infinite;
 }
 
 .estado-modelos.listo .punto {
   background: var(--verde);
   animation: none;
-  box-shadow: 0 0 10px rgba(52, 211, 153, 0.7);
+  box-shadow: 0 0 10px rgba(24, 24, 27, 0.7);
 }
 
 .estado-modelos.error .punto {
@@ -313,7 +313,7 @@ main {
 }
 
 .degradado {
-  background: linear-gradient(100deg, var(--cian) 0%, #7dd3fc 40%, var(--indigo) 100%);
+  background: linear-gradient(100deg, var(--cian) 0%, #3f3f46 40%, var(--indigo) 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -349,7 +349,7 @@ main {
   padding: 10px 16px;
   border: 1px solid var(--borde);
   border-radius: 13px;
-  background: rgba(11, 21, 38, 0.6);
+  background: rgba(255, 255, 255, 0.86);
 }
 
 .stat strong {
@@ -372,7 +372,7 @@ main {
   border: 1px solid var(--borde-fuerte);
   border-radius: 24px;
   background:
-    linear-gradient(155deg, rgba(20, 38, 64, 0.9), rgba(8, 16, 30, 0.95));
+    linear-gradient(155deg, #ffffff, #ffffff);
   box-shadow: var(--sombra), inset 0 1px 0 rgba(255, 255, 255, 0.05);
   overflow: hidden;
 }
@@ -384,7 +384,7 @@ main {
   width: 280px;
   height: 280px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(34, 211, 238, 0.18), transparent 65%);
+  background: radial-gradient(circle, rgba(24, 24, 27, 0.18), transparent 65%);
   pointer-events: none;
 }
 
@@ -402,7 +402,7 @@ main {
   height: 7px;
   border-radius: 50%;
   background: var(--verde);
-  box-shadow: 0 0 9px rgba(52, 211, 153, 0.8);
+  box-shadow: 0 0 9px rgba(24, 24, 27, 0.8);
 }
 
 .mini-chip {
@@ -411,7 +411,7 @@ main {
   font-weight: 800;
   letter-spacing: 0.1em;
   color: var(--cian);
-  border: 1px solid rgba(34, 211, 238, 0.35);
+  border: 1px solid rgba(24, 24, 27, 0.35);
   padding: 2px 7px;
   border-radius: 6px;
 }
@@ -422,18 +422,18 @@ main {
   place-items: center;
   height: 150px;
   margin: 14px 0;
-  color: rgba(34, 211, 238, 0.85);
+  color: rgba(24, 24, 27, 0.85);
 }
 
 .mini-chip-dibujo > svg {
   width: 112px;
   height: 112px;
-  filter: drop-shadow(0 0 26px rgba(34, 211, 238, 0.35));
+  filter: drop-shadow(0 0 26px rgba(24, 24, 27, 0.35));
 }
 
 .pulso {
   position: absolute;
-  border: 1px solid rgba(34, 211, 238, 0.35);
+  border: 1px solid rgba(24, 24, 27, 0.35);
   border-radius: 50%;
   animation: latido 3.2s ease-out infinite;
 }
@@ -462,7 +462,7 @@ main {
   display: block;
   height: 5px;
   border-radius: 99px;
-  background: rgba(148, 184, 230, 0.12);
+  background: rgba(24, 24, 27, 0.12);
   overflow: hidden;
 }
 
@@ -480,9 +480,9 @@ main {
   gap: 12px;
   margin-top: 6px;
   padding: 13px 15px;
-  border: 1px solid rgba(52, 211, 153, 0.22);
+  border: 1px solid rgba(24, 24, 27, 0.22);
   border-radius: 13px;
-  background: rgba(52, 211, 153, 0.07);
+  background: rgba(24, 24, 27, 0.07);
 }
 
 .mini-resultado small {
@@ -513,7 +513,7 @@ main {
   padding: 14px;
   border: 1px solid var(--borde);
   border-radius: var(--radio);
-  background: rgba(10, 19, 34, 0.7);
+  background: rgba(255, 255, 255, 0.86);
   backdrop-filter: blur(10px);
 }
 
@@ -528,13 +528,13 @@ main {
   height: 44px;
   border: 1px solid var(--borde);
   border-radius: 11px;
-  background: rgba(5, 11, 22, 0.6);
+  background: rgba(255, 255, 255, 0.86);
   transition: border-color var(--transicion), box-shadow var(--transicion);
 }
 
 .buscador:focus-within {
-  border-color: rgba(34, 211, 238, 0.55);
-  box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.1);
+  border-color: rgba(24, 24, 27, 0.55);
+  box-shadow: 0 0 0 3px rgba(24, 24, 27, 0.1);
 }
 
 .buscador svg {
@@ -574,7 +574,7 @@ main {
 }
 
 .btn-icono:hover {
-  background: rgba(148, 184, 230, 0.1);
+  background: rgba(24, 24, 27, 0.1);
   color: var(--texto);
 }
 
@@ -595,7 +595,7 @@ main {
   align-items: center;
   gap: 6px;
   border: 1px solid var(--borde);
-  background: rgba(148, 184, 230, 0.045);
+  background: rgba(24, 24, 27, 0.045);
   color: var(--texto-2);
   font-size: 0.76rem;
   font-weight: 600;
@@ -611,9 +611,9 @@ main {
 }
 
 .chip-filtro.activo {
-  border-color: rgba(34, 211, 238, 0.5);
-  background: rgba(34, 211, 238, 0.11);
-  color: #8beaf7;
+  border-color: rgba(24, 24, 27, 0.5);
+  background: rgba(24, 24, 27, 0.11);
+  color: #3f3f46;
 }
 
 .chip-filtro .cuenta {
@@ -623,7 +623,7 @@ main {
 }
 
 .chip-filtro.activo .cuenta {
-  color: rgba(139, 234, 247, 0.7);
+  color: rgba(24, 24, 27, 0.7);
 }
 
 /* ------------------------------ LISTA DE SÍNTOMAS ------------------- */
@@ -684,7 +684,7 @@ main {
 }
 
 .btn-texto:hover {
-  color: #8beaf7;
+  color: #3f3f46;
   text-decoration: underline;
 }
 
@@ -718,8 +718,8 @@ main {
   height: 30px;
   border-radius: 9px;
   font-size: 0.9rem;
-  background: rgba(34, 211, 238, 0.09);
-  border: 1px solid rgba(34, 211, 238, 0.18);
+  background: rgba(24, 24, 27, 0.09);
+  border: 1px solid rgba(24, 24, 27, 0.18);
 }
 
 .categoria-titulo {
@@ -735,7 +735,7 @@ main {
   color: var(--texto-3);
   padding: 1px 7px;
   border-radius: 99px;
-  background: rgba(148, 184, 230, 0.08);
+  background: rgba(24, 24, 27, 0.08);
   font-variant-numeric: tabular-nums;
 }
 
@@ -753,7 +753,7 @@ main {
   padding: 12px 13px;
   border: 1px solid var(--borde);
   border-radius: var(--radio-sm);
-  background: rgba(9, 18, 33, 0.55);
+  background: rgba(255, 255, 255, 0.86);
   cursor: pointer;
   transition: border-color var(--transicion), background var(--transicion), transform var(--transicion);
   user-select: none;
@@ -761,19 +761,19 @@ main {
 
 .sintoma:hover {
   border-color: var(--borde-fuerte);
-  background: rgba(14, 27, 48, 0.72);
+  background: rgba(255, 255, 255, 0.86);
   transform: translateY(-1px);
 }
 
 .sintoma:focus-within {
-  border-color: rgba(34, 211, 238, 0.6);
-  box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.1);
+  border-color: rgba(24, 24, 27, 0.6);
+  box-shadow: 0 0 0 3px rgba(24, 24, 27, 0.1);
 }
 
 .sintoma.activo {
-  border-color: rgba(34, 211, 238, 0.55);
-  background: linear-gradient(135deg, rgba(34, 211, 238, 0.1), rgba(129, 140, 248, 0.06));
-  box-shadow: inset 0 0 0 1px rgba(34, 211, 238, 0.1);
+  border-color: rgba(24, 24, 27, 0.55);
+  background: linear-gradient(135deg, rgba(24, 24, 27, 0.1), rgba(24, 24, 27, 0.06));
+  box-shadow: inset 0 0 0 1px rgba(24, 24, 27, 0.1);
 }
 
 .sintoma input {
@@ -791,9 +791,9 @@ main {
   width: 20px;
   height: 20px;
   margin-top: 1px;
-  border: 1.5px solid rgba(148, 184, 230, 0.4);
+  border: 1.5px solid rgba(24, 24, 27, 0.4);
   border-radius: 6px;
-  background: rgba(5, 11, 22, 0.5);
+  background: rgba(255, 255, 255, 0.86);
   transition: all var(--transicion);
 }
 
@@ -808,8 +808,8 @@ main {
 .sintoma.activo .caja-check {
   border-color: var(--cian);
   background: var(--cian);
-  color: #04121a;
-  box-shadow: 0 0 12px rgba(34, 211, 238, 0.3);
+  color: #ffffff;
+  box-shadow: 0 0 12px rgba(24, 24, 27, 0.3);
 }
 
 .sintoma.activo .caja-check svg {
@@ -838,7 +838,7 @@ main {
   border: 1px solid var(--borde-fuerte);
   border-radius: var(--radio);
   background:
-    linear-gradient(170deg, rgba(16, 30, 52, 0.94), rgba(8, 16, 30, 0.96));
+    linear-gradient(170deg, #ffffff, #ffffff);
   box-shadow: var(--sombra);
 }
 
@@ -864,8 +864,8 @@ main {
   font-weight: 750;
   font-variant-numeric: tabular-nums;
   color: var(--cian);
-  background: rgba(34, 211, 238, 0.1);
-  border: 1px solid rgba(34, 211, 238, 0.25);
+  background: rgba(24, 24, 27, 0.1);
+  border: 1px solid rgba(24, 24, 27, 0.25);
 }
 
 .chips-seleccion {
@@ -890,9 +890,9 @@ main {
   max-width: 100%;
   padding: 5px 6px 5px 9px;
   border-radius: 8px;
-  border: 1px solid rgba(34, 211, 238, 0.22);
-  background: rgba(34, 211, 238, 0.08);
-  color: #a9eef8;
+  border: 1px solid rgba(24, 24, 27, 0.22);
+  background: rgba(24, 24, 27, 0.08);
+  color: #3f3f46;
   font-size: 0.68rem;
   line-height: 1.3;
 }
@@ -912,13 +912,13 @@ main {
   height: 17px;
   border: 0;
   border-radius: 4px;
-  background: rgba(34, 211, 238, 0.14);
+  background: rgba(24, 24, 27, 0.14);
   color: inherit;
 }
 
 .chip-seleccion button:hover {
-  background: rgba(251, 113, 133, 0.25);
-  color: #fecdd3;
+  background: rgba(185, 28, 28, 0.25);
+  color: #9f1239;
 }
 
 .chip-seleccion button svg {
@@ -964,8 +964,8 @@ main {
   text-transform: uppercase;
   letter-spacing: 0.07em;
   color: var(--indigo);
-  background: rgba(129, 140, 248, 0.12);
-  border: 1px solid rgba(129, 140, 248, 0.22);
+  background: rgba(24, 24, 27, 0.12);
+  border: 1px solid rgba(24, 24, 27, 0.22);
   padding: 1px 6px;
   border-radius: 99px;
 }
@@ -979,7 +979,7 @@ main {
 
 .medicion {
   padding: 9px 0;
-  border-top: 1px solid rgba(148, 184, 230, 0.07);
+  border-top: 1px solid rgba(24, 24, 27, 0.07);
 }
 
 .medicion-cabecera {
@@ -1066,14 +1066,14 @@ main {
 }
 
 .btn-primario {
-  color: #04121a;
-  background: linear-gradient(135deg, var(--cian), #67e8f9 55%, #a5b4fc);
-  box-shadow: 0 8px 26px rgba(34, 211, 238, 0.2);
+  color: #ffffff;
+  background: linear-gradient(135deg, var(--cian), #3f3f46 55%, #3f3f46);
+  box-shadow: 0 8px 26px rgba(24, 24, 27, 0.2);
 }
 
 .btn-primario:not(:disabled):hover {
   transform: translateY(-1px);
-  box-shadow: 0 12px 32px rgba(34, 211, 238, 0.3);
+  box-shadow: 0 12px 32px rgba(24, 24, 27, 0.3);
 }
 
 .btn-grande {
@@ -1085,24 +1085,24 @@ main {
 
 .btn-secundario {
   color: var(--texto);
-  background: rgba(148, 184, 230, 0.08);
+  background: rgba(24, 24, 27, 0.08);
   border-color: var(--borde-fuerte);
 }
 
 .btn-secundario:hover {
-  background: rgba(148, 184, 230, 0.14);
+  background: rgba(24, 24, 27, 0.14);
 }
 
 .btn-peligro-suave {
-  color: #fda4af;
-  background: rgba(251, 113, 133, 0.08);
-  border-color: rgba(251, 113, 133, 0.22);
+  color: #be123c;
+  background: rgba(185, 28, 28, 0.08);
+  border-color: rgba(185, 28, 28, 0.22);
   font-size: 0.78rem;
   padding: 8px 13px;
 }
 
 .btn-peligro-suave:hover {
-  background: rgba(251, 113, 133, 0.14);
+  background: rgba(185, 28, 28, 0.14);
 }
 
 .btn-peligro-suave svg {
@@ -1120,7 +1120,7 @@ main {
   padding: 54px 24px;
   border: 1px dashed var(--borde-fuerte);
   border-radius: var(--radio);
-  background: rgba(9, 18, 33, 0.35);
+  background: rgba(255, 255, 255, 0.86);
   text-align: center;
 }
 
@@ -1179,8 +1179,8 @@ main {
   border: 1px solid var(--borde-fuerte);
   border-radius: 24px;
   background:
-    radial-gradient(600px 300px at 0% 0%, rgba(34, 211, 238, 0.12), transparent 65%),
-    linear-gradient(150deg, rgba(18, 34, 58, 0.95), rgba(8, 16, 30, 0.97));
+    radial-gradient(600px 300px at 0% 0%, rgba(24, 24, 27, 0.12), transparent 65%),
+    linear-gradient(150deg, #ffffff, #ffffff);
   box-shadow: var(--sombra);
   overflow: hidden;
 }
@@ -1192,7 +1192,7 @@ main {
   width: 300px;
   height: 300px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(129, 140, 248, 0.16), transparent 68%);
+  background: radial-gradient(circle, rgba(24, 24, 27, 0.16), transparent 68%);
   pointer-events: none;
 }
 
@@ -1211,7 +1211,7 @@ main {
 
 .anillo .pista {
   fill: none;
-  stroke: rgba(148, 184, 230, 0.12);
+  stroke: rgba(24, 24, 27, 0.12);
   stroke-width: 11;
 }
 
@@ -1271,43 +1271,43 @@ main {
   border-radius: 99px;
   border: 1px solid var(--borde);
   color: var(--texto-2);
-  background: rgba(148, 184, 230, 0.06);
+  background: rgba(24, 24, 27, 0.06);
 }
 
 .insignia.gravedad-critica {
-  color: #fecdd3;
-  border-color: rgba(251, 113, 133, 0.35);
-  background: rgba(251, 113, 133, 0.12);
+  color: #9f1239;
+  border-color: rgba(185, 28, 28, 0.35);
+  background: rgba(185, 28, 28, 0.12);
 }
 
 .insignia.gravedad-alta {
-  color: #fed7aa;
-  border-color: rgba(251, 146, 60, 0.35);
-  background: rgba(251, 146, 60, 0.1);
+  color: #9a3412;
+  border-color: rgba(194, 65, 12, 0.35);
+  background: rgba(194, 65, 12, 0.1);
 }
 
 .insignia.gravedad-media {
-  color: #fde68a;
-  border-color: rgba(251, 191, 36, 0.32);
-  background: rgba(251, 191, 36, 0.09);
+  color: #92400e;
+  border-color: rgba(180, 83, 9, 0.32);
+  background: rgba(180, 83, 9, 0.09);
 }
 
 .insignia.gravedad-baja {
-  color: #a7f3d0;
-  border-color: rgba(52, 211, 153, 0.32);
-  background: rgba(52, 211, 153, 0.09);
+  color: #3f3f46;
+  border-color: rgba(24, 24, 27, 0.32);
+  background: rgba(24, 24, 27, 0.09);
 }
 
 .insignia.consenso {
-  color: #a5f3fc;
-  border-color: rgba(34, 211, 238, 0.3);
-  background: rgba(34, 211, 238, 0.08);
+  color: #3f3f46;
+  border-color: rgba(24, 24, 27, 0.3);
+  background: rgba(24, 24, 27, 0.08);
 }
 
 .insignia.disenso {
-  color: #fde68a;
-  border-color: rgba(251, 191, 36, 0.3);
-  background: rgba(251, 191, 36, 0.07);
+  color: #92400e;
+  border-color: rgba(180, 83, 9, 0.3);
+  background: rgba(180, 83, 9, 0.07);
 }
 
 .resultado-hero h2 {
@@ -1346,7 +1346,7 @@ main {
   padding: 13px 14px;
   border: 1px solid var(--borde);
   border-radius: 13px;
-  background: rgba(8, 16, 30, 0.55);
+  background: rgba(255, 255, 255, 0.86);
 }
 
 .aporte-cabecera {
@@ -1385,7 +1385,7 @@ main {
 .barra {
   height: 6px;
   border-radius: 99px;
-  background: rgba(148, 184, 230, 0.1);
+  background: rgba(24, 24, 27, 0.1);
   overflow: hidden;
 }
 
@@ -1397,9 +1397,9 @@ main {
   transition: width 0.8s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.barra.verde > span { background: linear-gradient(90deg, #34d399, #22d3ee); }
-.barra.amarilla > span { background: linear-gradient(90deg, #fbbf24, #fb923c); }
-.barra.roja > span { background: linear-gradient(90deg, #fb7185, #f43f5e); }
+.barra.verde > span { background: linear-gradient(90deg, #3f3f46, #3f3f46); }
+.barra.amarilla > span { background: linear-gradient(90deg, #b45309, #c2410c); }
+.barra.roja > span { background: linear-gradient(90deg, #b91c1c, #b91c1c); }
 
 /* Bloques del resultado */
 .grid-resultado {
@@ -1413,7 +1413,7 @@ main {
   padding: clamp(18px, 3vw, 24px);
   border: 1px solid var(--borde);
   border-radius: var(--radio);
-  background: rgba(10, 19, 34, 0.62);
+  background: rgba(255, 255, 255, 0.86);
 }
 
 .bloque-titulo {
@@ -1429,8 +1429,8 @@ main {
   width: 28px;
   height: 28px;
   border-radius: 8px;
-  background: rgba(34, 211, 238, 0.09);
-  border: 1px solid rgba(34, 211, 238, 0.18);
+  background: rgba(24, 24, 27, 0.09);
+  border: 1px solid rgba(24, 24, 27, 0.18);
   color: var(--cian);
   flex: none;
 }
@@ -1460,9 +1460,9 @@ main {
 
 .chip-evidencia {
   font-size: 0.68rem;
-  color: #a9eef8;
-  background: rgba(34, 211, 238, 0.08);
-  border: 1px solid rgba(34, 211, 238, 0.2);
+  color: #3f3f46;
+  background: rgba(24, 24, 27, 0.08);
+  border: 1px solid rgba(24, 24, 27, 0.2);
   border-radius: 7px;
   padding: 3px 8px;
 }
@@ -1499,15 +1499,15 @@ main {
   font-size: 0.68rem;
   font-weight: 750;
   color: var(--cian);
-  background: rgba(34, 211, 238, 0.1);
-  border: 1px solid rgba(34, 211, 238, 0.2);
+  background: rgba(24, 24, 27, 0.1);
+  border: 1px solid rgba(24, 24, 27, 0.2);
 }
 
 .caja-prueba {
   padding: 13px 15px;
   border-left: 3px solid var(--indigo);
   border-radius: 0 10px 10px 0;
-  background: rgba(129, 140, 248, 0.07);
+  background: rgba(24, 24, 27, 0.07);
   font-size: 0.84rem;
   color: var(--texto-2);
   line-height: 1.6;
@@ -1573,7 +1573,7 @@ main {
   margin-top: 16px;
   border: 1px solid var(--borde);
   border-radius: var(--radio);
-  background: rgba(10, 19, 34, 0.55);
+  background: rgba(255, 255, 255, 0.86);
   overflow: hidden;
 }
 
@@ -1619,7 +1619,7 @@ main {
   padding: 14px;
   border: 1px solid var(--borde);
   border-radius: 12px;
-  background: rgba(6, 13, 25, 0.5);
+  background: rgba(255, 255, 255, 0.86);
 }
 
 .modelo-col h4 {
@@ -1664,8 +1664,8 @@ main {
   margin-top: 10px;
   padding: 10px 12px;
   border-radius: 9px;
-  background: rgba(129, 140, 248, 0.06);
-  border: 1px solid rgba(129, 140, 248, 0.15);
+  background: rgba(24, 24, 27, 0.06);
+  border: 1px solid rgba(24, 24, 27, 0.15);
   font-size: 0.7rem;
   color: var(--texto-3);
   line-height: 1.55;
@@ -1680,11 +1680,11 @@ main {
   gap: 10px;
   margin-top: 16px;
   padding: 13px 15px;
-  border: 1px solid rgba(251, 191, 36, 0.25);
+  border: 1px solid rgba(180, 83, 9, 0.25);
   border-radius: 12px;
-  background: rgba(251, 191, 36, 0.06);
+  background: rgba(180, 83, 9, 0.06);
   font-size: 0.8rem;
-  color: #fde68a;
+  color: #92400e;
   line-height: 1.55;
 }
 
@@ -1738,7 +1738,7 @@ main {
   padding: 18px;
   border: 1px solid var(--borde);
   border-radius: var(--radio);
-  background: linear-gradient(160deg, rgba(14, 27, 48, 0.8), rgba(8, 16, 30, 0.8));
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.86), rgba(255, 255, 255, 0.86));
   transition: border-color var(--transicion), transform var(--transicion);
 }
 
@@ -1803,14 +1803,14 @@ main {
   width: 36px;
   height: 36px;
   flex: none;
-  border: 1px solid rgba(251, 113, 133, 0.18);
+  border: 1px solid rgba(185, 28, 28, 0.18);
   border-radius: 9px;
-  background: rgba(251, 113, 133, 0.06);
-  color: #fda4af;
+  background: rgba(185, 28, 28, 0.06);
+  color: #be123c;
 }
 
 .btn-eliminar:hover {
-  background: rgba(251, 113, 133, 0.14);
+  background: rgba(185, 28, 28, 0.14);
 }
 
 .btn-eliminar svg {
@@ -1829,8 +1829,8 @@ main {
   font-weight: 750;
   font-variant-numeric: tabular-nums;
   background:
-    radial-gradient(closest-side, #0c1729 78%, transparent 79% 100%),
-    conic-gradient(var(--cian) calc(var(--p) * 1%), rgba(148, 184, 230, 0.12) 0);
+    radial-gradient(closest-side, #fafafa 78%, transparent 79% 100%),
+    conic-gradient(var(--cian) calc(var(--p) * 1%), rgba(24, 24, 27, 0.12) 0);
 }
 
 /* ------------------------------ MODELOS ----------------------------- */
@@ -1850,7 +1850,7 @@ main {
   padding: 16px 18px;
   border: 1px solid var(--borde);
   border-radius: var(--radio-sm);
-  background: rgba(10, 19, 34, 0.6);
+  background: rgba(255, 255, 255, 0.86);
 }
 
 .tarjeta-metrica span {
@@ -1886,7 +1886,7 @@ main {
   padding: clamp(18px, 3vw, 24px);
   border: 1px solid var(--borde);
   border-radius: var(--radio);
-  background: rgba(10, 19, 34, 0.62);
+  background: rgba(255, 255, 255, 0.86);
 }
 
 .tarjeta-modelo h2 {
@@ -1902,8 +1902,8 @@ main {
   width: 30px;
   height: 30px;
   border-radius: 9px;
-  background: rgba(34, 211, 238, 0.09);
-  border: 1px solid rgba(34, 211, 238, 0.18);
+  background: rgba(24, 24, 27, 0.09);
+  border: 1px solid rgba(24, 24, 27, 0.18);
   color: var(--cian);
 }
 
@@ -1964,13 +1964,13 @@ table.tabla th {
   font-weight: 650;
   padding: 9px 12px;
   border-bottom: 1px solid var(--borde);
-  background: rgba(148, 184, 230, 0.04);
+  background: rgba(24, 24, 27, 0.04);
   white-space: nowrap;
 }
 
 table.tabla td {
   padding: 8px 12px;
-  border-bottom: 1px solid rgba(148, 184, 230, 0.06);
+  border-bottom: 1px solid rgba(24, 24, 27, 0.06);
   color: var(--texto-2);
 }
 
@@ -1989,7 +1989,7 @@ table.tabla td.num {
   max-height: 460px;
   border: 1px solid var(--borde);
   border-radius: 12px;
-  background: rgba(5, 11, 22, 0.45);
+  background: rgba(255, 255, 255, 0.86);
 }
 
 .contenedor-arbol svg {
@@ -2006,7 +2006,7 @@ table.tabla td.num {
   padding: 12px;
   border: 1px solid var(--borde);
   border-radius: 12px;
-  background: rgba(5, 11, 22, 0.45);
+  background: rgba(255, 255, 255, 0.86);
 }
 
 .grafico-difuso h4 {
@@ -2062,7 +2062,7 @@ table.tabla td.num {
   padding: clamp(20px, 3vw, 28px);
   border: 1px solid var(--borde);
   border-radius: var(--radio);
-  background: rgba(10, 19, 34, 0.6);
+  background: rgba(255, 255, 255, 0.86);
 }
 
 .tarjeta h2 {
@@ -2087,8 +2087,8 @@ table.tabla td.num {
 .tarjeta code {
   font-family: "Cascadia Code", Consolas, monospace;
   font-size: 0.8em;
-  color: #a5f3fc;
-  background: rgba(34, 211, 238, 0.09);
+  color: #3f3f46;
+  background: rgba(24, 24, 27, 0.09);
   padding: 1px 5px;
   border-radius: 5px;
 }
@@ -2120,8 +2120,8 @@ table.tabla td.num {
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--indigo);
-  background: rgba(129, 140, 248, 0.1);
-  border: 1px solid rgba(129, 140, 248, 0.18);
+  background: rgba(24, 24, 27, 0.1);
+  border: 1px solid rgba(24, 24, 27, 0.18);
   padding: 3px 8px;
   border-radius: 99px;
 }
@@ -2131,8 +2131,8 @@ table.tabla td.num {
   padding: 14px 16px;
   border: 1px solid var(--borde);
   border-radius: 10px;
-  background: rgba(5, 11, 22, 0.65);
-  color: #a5f3fc;
+  background: rgba(255, 255, 255, 0.86);
+  color: #3f3f46;
   font-family: "Cascadia Code", Consolas, monospace;
   font-size: 0.78rem;
   overflow-x: auto;
@@ -2142,9 +2142,9 @@ table.tabla td.num {
   padding: 12px 14px;
   border-left: 3px solid var(--amarillo);
   border-radius: 0 9px 9px 0;
-  background: rgba(251, 191, 36, 0.06);
+  background: rgba(180, 83, 9, 0.06);
   font-size: 0.82rem !important;
-  color: #fde68a !important;
+  color: #92400e !important;
 }
 
 .tecnologias {
@@ -2157,7 +2157,7 @@ table.tabla td.num {
   font-size: 0.7rem;
   color: var(--texto-2);
   border: 1px solid var(--borde);
-  background: rgba(148, 184, 230, 0.05);
+  background: rgba(24, 24, 27, 0.05);
   padding: 4px 9px;
   border-radius: 7px;
 }
@@ -2174,7 +2174,7 @@ table.tabla td.num {
   padding: 11px 18px;
   border: 1px solid var(--borde-fuerte);
   border-radius: 11px;
-  background: rgba(12, 23, 41, 0.96);
+  background: #ffffff;
   box-shadow: var(--sombra);
   font-size: 0.8rem;
   font-weight: 600;
@@ -2190,13 +2190,13 @@ table.tabla td.num {
 }
 
 .toast.error {
-  border-color: rgba(251, 113, 133, 0.4);
-  color: #fecdd3;
+  border-color: rgba(185, 28, 28, 0.4);
+  color: #9f1239;
 }
 
 .toast.exito {
-  border-color: rgba(52, 211, 153, 0.35);
-  color: #a7f3d0;
+  border-color: rgba(24, 24, 27, 0.35);
+  color: #3f3f46;
 }
 
 /* ------------------------------ BARRA MÓVIL ------------------------- */
@@ -2214,8 +2214,8 @@ table.tabla td.num {
   margin-bottom: 16px;
   border: 1px solid var(--borde);
   border-radius: var(--radio);
-  background: linear-gradient(120deg, rgba(14, 27, 48, 0.82), rgba(8, 16, 30, 0.82));
-  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.18);
+  background: linear-gradient(120deg, rgba(255, 255, 255, 0.86), rgba(255, 255, 255, 0.86));
+  box-shadow: 0 12px 34px rgba(24, 24, 27, 0.08);
   scroll-margin-top: 90px;
 }
 
@@ -2249,20 +2249,20 @@ table.tabla td.num {
   padding: 10px 12px;
   border: 1px solid var(--borde);
   border-radius: 13px;
-  background: rgba(148, 184, 230, 0.035);
+  background: rgba(24, 24, 27, 0.035);
   text-align: left;
   transition: border-color var(--transicion), background var(--transicion), box-shadow var(--transicion), transform var(--transicion);
 }
 
 .modo-opcion:hover {
   border-color: var(--borde-fuerte);
-  background: rgba(148, 184, 230, 0.07);
+  background: rgba(24, 24, 27, 0.07);
 }
 
 .modo-opcion.activo {
-  border-color: rgba(34, 211, 238, 0.45);
-  background: rgba(34, 211, 238, 0.08);
-  box-shadow: inset 0 0 0 1px rgba(34, 211, 238, 0.08);
+  border-color: rgba(24, 24, 27, 0.45);
+  background: rgba(24, 24, 27, 0.08);
+  box-shadow: inset 0 0 0 1px rgba(24, 24, 27, 0.08);
 }
 
 .modo-opcion-icono {
@@ -2273,14 +2273,14 @@ table.tabla td.num {
   flex: none;
   border-radius: 10px;
   color: var(--texto-2);
-  background: rgba(148, 184, 230, 0.08);
+  background: rgba(24, 24, 27, 0.08);
   border: 1px solid var(--borde);
 }
 
 .modo-opcion.activo .modo-opcion-icono {
   color: var(--cian);
-  background: rgba(34, 211, 238, 0.11);
-  border-color: rgba(34, 211, 238, 0.28);
+  background: rgba(24, 24, 27, 0.11);
+  border-color: rgba(24, 24, 27, 0.28);
 }
 
 .modo-opcion-icono svg {
@@ -2314,7 +2314,7 @@ table.tabla td.num {
   margin-left: auto;
   flex: none;
   border-radius: 50%;
-  color: #04121a;
+  color: #ffffff;
   background: var(--cian);
   opacity: 0;
   transform: scale(0.7);
@@ -2349,7 +2349,7 @@ table.tabla td.num {
   padding: clamp(24px, 4vw, 40px);
   border: 1px solid var(--borde-fuerte);
   border-radius: 24px;
-  background: linear-gradient(160deg, rgba(16, 30, 52, 0.94), rgba(7, 14, 27, 0.96));
+  background: linear-gradient(160deg, #ffffff, #ffffff);
   box-shadow: var(--sombra), inset 0 1px 0 rgba(255, 255, 255, 0.04);
   overflow: hidden;
 }
@@ -2420,21 +2420,21 @@ table.tabla td.num {
   padding: 4px 8px 4px 5px;
   border: 1px solid var(--borde);
   border-radius: 99px;
-  background: rgba(148, 184, 230, 0.05);
+  background: rgba(24, 24, 27, 0.05);
   font-size: 0.68rem;
   color: var(--texto-2);
 }
 
 .guiado-chip.si {
-  border-color: rgba(52, 211, 153, 0.25);
-  background: rgba(52, 211, 153, 0.07);
-  color: #a7f3d0;
+  border-color: rgba(24, 24, 27, 0.25);
+  background: rgba(24, 24, 27, 0.07);
+  color: #3f3f46;
 }
 
 .guiado-chip.no {
-  border-color: rgba(251, 113, 133, 0.2);
-  background: rgba(251, 113, 133, 0.05);
-  color: #fda4af;
+  border-color: rgba(185, 28, 28, 0.2);
+  background: rgba(185, 28, 28, 0.05);
+  color: #be123c;
 }
 
 .guiado-chip-icono {
@@ -2446,15 +2446,15 @@ table.tabla td.num {
   border-radius: 50%;
   font-size: 0.58rem;
   font-weight: 800;
-  background: rgba(148, 184, 230, 0.12);
+  background: rgba(24, 24, 27, 0.12);
 }
 
 .guiado-chip.si .guiado-chip-icono {
-  background: rgba(52, 211, 153, 0.18);
+  background: rgba(24, 24, 27, 0.18);
 }
 
 .guiado-chip.no .guiado-chip-icono {
-  background: rgba(251, 113, 133, 0.15);
+  background: rgba(185, 28, 28, 0.15);
 }
 
 .guiado-chip-texto {
@@ -2477,9 +2477,9 @@ table.tabla td.num {
   margin: 0 auto 16px;
   border-radius: 20px;
   color: var(--cian);
-  background: rgba(34, 211, 238, 0.09);
-  border: 1px solid rgba(34, 211, 238, 0.25);
-  box-shadow: 0 0 34px rgba(34, 211, 238, 0.12);
+  background: rgba(24, 24, 27, 0.09);
+  border: 1px solid rgba(24, 24, 27, 0.25);
+  box-shadow: 0 0 34px rgba(24, 24, 27, 0.12);
 }
 
 .guiado-icono-grande svg {
@@ -2518,7 +2518,7 @@ table.tabla td.num {
   padding: 12px;
   border: 1px solid var(--borde);
   border-radius: 13px;
-  background: rgba(148, 184, 230, 0.035);
+  background: rgba(24, 24, 27, 0.035);
 }
 
 .guiado-paso-numero {
@@ -2530,8 +2530,8 @@ table.tabla td.num {
   border-radius: 50%;
   font-size: 0.66rem;
   font-weight: 800;
-  color: #04121a;
-  background: linear-gradient(135deg, var(--cian), #a5b4fc);
+  color: #ffffff;
+  background: linear-gradient(135deg, var(--cian), #3f3f46);
 }
 
 .guiado-paso-item p {
@@ -2548,10 +2548,10 @@ table.tabla td.num {
   margin: 0 auto 14px;
   max-width: 590px;
   padding: 9px 12px;
-  border: 1px solid rgba(251, 191, 36, 0.25);
+  border: 1px solid rgba(180, 83, 9, 0.25);
   border-radius: 10px;
-  background: rgba(251, 191, 36, 0.07);
-  color: #fde68a;
+  background: rgba(180, 83, 9, 0.07);
+  color: #92400e;
   font-size: 0.76rem;
 }
 
@@ -2576,7 +2576,7 @@ table.tabla td.num {
   padding: 3px 9px;
   border: 1px solid var(--borde);
   border-radius: 99px;
-  background: rgba(148, 184, 230, 0.05);
+  background: rgba(24, 24, 27, 0.05);
   font-size: 0.68rem;
   color: var(--texto-3);
 }
@@ -2637,9 +2637,9 @@ table.tabla td.num {
   gap: 16px;
   margin: 20px 0 16px;
   padding: 16px 18px;
-  border: 1px solid rgba(34, 211, 238, 0.22);
+  border: 1px solid rgba(24, 24, 27, 0.22);
   border-radius: 14px;
-  background: linear-gradient(120deg, rgba(34, 211, 238, 0.08), rgba(129, 140, 248, 0.06));
+  background: linear-gradient(120deg, rgba(24, 24, 27, 0.08), rgba(24, 24, 27, 0.06));
 }
 
 .guiado-hipotesis small {
@@ -2697,10 +2697,10 @@ table.tabla td.num {
   gap: 9px;
   margin-top: 16px;
   padding: 11px 13px;
-  border: 1px solid rgba(251, 191, 36, 0.28);
+  border: 1px solid rgba(180, 83, 9, 0.28);
   border-radius: 11px;
-  background: rgba(251, 191, 36, 0.07);
-  color: #fde68a;
+  background: rgba(180, 83, 9, 0.07);
+  color: #92400e;
   font-size: 0.78rem;
 }
 
@@ -2712,7 +2712,7 @@ table.tabla td.num {
 }
 
 .guiado-alerta strong {
-  color: #fef3c7;
+  color: #92400e;
 }
 
 .guiado-acciones {
@@ -2735,9 +2735,9 @@ table.tabla td.num {
 }
 
 .insignia.insignia-metodo {
-  color: #c7d2fe;
-  border-color: rgba(129, 140, 248, 0.32);
-  background: rgba(129, 140, 248, 0.1);
+  color: #3f3f46;
+  border-color: rgba(24, 24, 27, 0.32);
+  background: rgba(24, 24, 27, 0.1);
 }
 
 .insignia svg {
@@ -2750,10 +2750,10 @@ table.tabla td.num {
   align-items: center;
   gap: 4px;
   padding: 2px 7px;
-  border: 1px solid rgba(129, 140, 248, 0.28);
+  border: 1px solid rgba(24, 24, 27, 0.28);
   border-radius: 99px;
-  background: rgba(129, 140, 248, 0.09);
-  color: #c7d2fe;
+  background: rgba(24, 24, 27, 0.09);
+  color: #3f3f46;
   font-size: 0.6rem;
   font-weight: 700;
   text-transform: uppercase;
@@ -2772,9 +2772,9 @@ table.tabla td.num {
 }
 
 @keyframes pulso {
-  0% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.4); }
-  70% { box-shadow: 0 0 0 7px rgba(251, 191, 36, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0); }
+  0% { box-shadow: 0 0 0 0 rgba(180, 83, 9, 0.4); }
+  70% { box-shadow: 0 0 0 7px rgba(180, 83, 9, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(180, 83, 9, 0); }
 }
 
 @keyframes latido {
@@ -2849,7 +2849,7 @@ table.tabla td.num {
     bottom: 0;
     z-index: 45;
     padding: 11px 16px calc(11px + env(safe-area-inset-bottom));
-    background: rgba(6, 12, 22, 0.94);
+    background: #ffffff;
     border-top: 1px solid var(--borde);
     backdrop-filter: blur(16px);
   }
@@ -3046,4 +3046,205 @@ table.tabla td.num {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* =====================================================================
+   TEMA CLARO — BLANCO Y GRISES NEUTROS
+   ---------------------------------------------------------------------
+   Ajustes finales sobre la paleta. Sin color de acento: el rojo y el
+   ámbar quedan reservados para gravedad, alertas y advertencias.
+   ===================================================================== */
+html {
+  color-scheme: light;
+}
+
+body {
+  background-color: #f5f5f6;
+  background-image: none;
+}
+
+.fondo-decorativo {
+  display: none;
+}
+
+::selection {
+  background: rgba(24, 24, 27, 0.16);
+  color: #18181b;
+}
+
+:focus-visible {
+  outline-color: #3f3f46;
+}
+
+.cabecera {
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 1px 0 rgba(24, 24, 27, 0.06);
+}
+
+.degradado {
+  background: none;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  color: #18181b;
+  -webkit-text-fill-color: #18181b;
+}
+
+.punto-cyan {
+  background: #52525b;
+  box-shadow: none;
+}
+
+.btn-primario {
+  color: #ffffff;
+  background: #27272a;
+  box-shadow: 0 8px 20px rgba(24, 24, 27, 0.16);
+}
+
+.btn-primario:not(:disabled):hover {
+  background: #18181b;
+  box-shadow: 0 12px 26px rgba(24, 24, 27, 0.22);
+}
+
+.btn-primario:disabled {
+  color: #71717a;
+  background: #e4e4e7;
+  box-shadow: none;
+}
+
+.anillo .pista {
+  stroke: #e4e4e7;
+}
+
+/* Recorrido del árbol en el resultado */
+.camino-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.camino-lista li {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--borde);
+  border-radius: 10px;
+  background: #fafafa;
+  color: var(--texto-2);
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+.camino-paso {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #e4e4e7;
+  color: #27272a;
+  font-size: 0.7rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.camino-texto {
+  flex: 1 1 180px;
+  min-width: 0;
+}
+
+.camino-respuesta {
+  flex: none;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  background: #e4e4e7;
+  color: #27272a;
+}
+
+.camino-respuesta.no {
+  background: #f4f4f5;
+  border: 1px solid #e4e4e7;
+  color: #71717a;
+}
+
+/* Fila destacada en las tablas de distribución */
+.fila-principal td {
+  background: #f4f4f5;
+  font-weight: 700;
+  color: var(--texto);
+}
+
+/* Recorrido del árbol en el informe imprimible */
+.informe-camino {
+  font-size: 0.82rem;
+}
+
+.informe-camino li {
+  margin-bottom: 6px;
+}
+
+/* Superficies: blanco limpio y bordes suaves */
+.tarjeta,
+.tarjeta-modelo,
+.bloque,
+.desglose,
+.estado-vacio,
+.historial-item,
+.item-historial {
+  background: #ffffff;
+}
+
+.tabla thead th {
+  background: #f4f4f5;
+}
+
+/* Las gráficas y barras usan grises neutros */
+.barra > span {
+  background: #52525b;
+}
+
+@media (max-width: 720px) {
+  .camino-lista li {
+    align-items: flex-start;
+  }
+}
+
+/* El recorrido del árbol vive dentro de .modelo-col: reforzamos su layout
+   para que no lo sobrescriban las reglas genéricas de esa columna. */
+.modelo-col .camino-lista li {
+  justify-content: flex-start;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.modelo-col .camino-lista li .camino-texto {
+  flex: 1 1 180px;
+  font-size: 0.82rem;
+  color: var(--texto-2);
+}
+
+.modelo-col .camino-lista li .camino-paso {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  font-size: 0.7rem;
+  color: #27272a;
+}
+
+.modelo-col .camino-lista li .camino-respuesta {
+  flex: none;
+  font-size: 0.66rem;
+  color: #27272a;
+}
+
+.modelo-col .camino-lista li .camino-respuesta.no {
+  color: #71717a;
 }
