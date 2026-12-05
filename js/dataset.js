@@ -1,15 +1,15 @@
 /* =====================================================================
    GENERADOR DEL DATASET SINTÉTICO
    ---------------------------------------------------------------------
-   Los modelos estadísticos necesitan ejemplos para entrenar.
+   El árbol de decisión necesita ejemplos para entrenar.
    Como no tenemos un historial real de fallas, generamos casos
    coherentes con la base de conocimiento:
 
      - Para cada causa se crean 60 casos.
      - Los síntomas de su regla aparecen con probabilidad proporcional
        al peso (un peso 4 aparece casi siempre).
-     - Se agrega algo de ruido controlado para que los modelos no
-       memoricen las reglas de forma perfecta.
+     - Se agrega algo de ruido controlado para que el árbol no
+       memorice las reglas de forma perfecta.
      - La semilla es fija: el dataset siempre es el mismo.
 
    IMPORTANTE (para el informe): esto es un dataset sintético.

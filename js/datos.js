@@ -1,11 +1,12 @@
 /* =====================================================================
-   BASE DE CONOCIMIENTO DEL SISTEMA EXPERTO
+   BASE DE CONOCIMIENTO DEL DIAGNÓSTICO
    ---------------------------------------------------------------------
-   Aquí vive TODO el "conocimiento" de la plataforma.
-   Si quieres que la app diagnostique algo nuevo, solo agrega:
+   Aquí vive TODO el conocimiento del dominio.
+   Si quieres que el árbol diagnostique algo nuevo, solo agrega:
      1) un síntoma en SINTOMAS
-     2) una regla en REGLAS que lo use
-   No necesitas tocar el motor ni la interfaz.
+     2) una causa en REGLAS que lo use
+   El árbol ID3 se reentrena al recargar la página; no necesitas tocar
+   el algoritmo ni la interfaz.
    ===================================================================== */
 
 /* ------------------------------------------------------------------
@@ -124,10 +125,9 @@ const SINTOMAS = [
    prueba      -> cómo confirmar el diagnóstico (muy útil para el informe)
    soluciones  -> pasos recomendados, del más seguro al más invasivo
 
-   El motor calcula la confianza así:
-     cobertura  = peso de los síntomas marcados / peso total de la regla
-     confianza  = base * (0.30 + 0.70 * cobertura)
-     si no hay ningún síntoma clave (peso >= 3) -> se reduce a la mitad
+   Los pesos indican qué tan característico es cada síntoma de la causa.
+   El generador del dataset los usa para decidir con qué frecuencia
+   aparece cada síntoma en los casos sintéticos de entrenamiento.
    ------------------------------------------------------------------ */
 const REGLAS = [
   {

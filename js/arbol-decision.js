@@ -4,7 +4,7 @@
    Aprende una jerarquía de preguntas sí/no usando ganancia de
    información (entropía). Sirve para dos cosas:
 
-     1. Clasificar un caso (voto dentro del ensamble).
+     1. Clasificar un caso recorriendo el árbol de arriba abajo.
      2. Generar el modo guiado: en cada nodo se pregunta por el
         síntoma que más reduce la incertidumbre.
 
